@@ -27,7 +27,7 @@ Object.assign(T.he, {
   ate_g:'כמה גרם אכלת', ate_ml:'כמה מ״ל שתית', ate_units:'כמה אכלת', in_pack:'כמה יש באריזה', num_empty:'כאן יופיעו החלבון והקלוריות',
   over_pack:'על האריזה כתוב {n}. אולי היו שתי אריזות?', to_today:'להיום', to_yesterday:'לאתמול', to_date:'ל-{d}', log_to:'לרשום {d}',
   added_saved:'נוסף ונשמר במאגר', updated:'עודכן',
-  dish_title:'מנה בלי תווית', shoot:'לצלם את המנה', shoot_s:'כל הצלחת, לפני הביס הראשון', gallery:'לבחור תמונה מהגלריה', or_write:'או לכתוב מה אכלת',
+  need_name:'חסר שם, כדי למצוא את זה בפעם הבאה.', dish_title:'מנה בלי תווית', shoot:'לצלם את המנה', shoot_s:'כל הצלחת, לפני הביס הראשון', gallery:'לבחור תמונה מהגלריה', or_write:'או לכתוב מה אכלת',
   write_ph:'למשל: פאד תאי עוף', get_est:'לקבל הערכה מ-AI', fill_self:'למלא מרכיבים לבד', your_photo:'הצילום שלך', replace:'להחליף',
   what_ate_opt:'מה אכלת (רשות)', hidden_q:'מה לא מופיע בצילום? (רשות)', hidden_help:'הכי עוזר: כמה עוף, בשר או טופו היה, ואם המנה הייתה שמנונית.',
   privacy:'הצילום נשלח לניתוח בשירות AI חיצוני, ולא נשמר אצלנו.', details:'פרטים', first_hint:'זו הערכה, ואפשר לתקן אותה לפני הרישום', last_one:'נשארה הערכה אחת להיום',
@@ -92,7 +92,7 @@ Object.assign(T.en, {
   ate_g:'Grams eaten', ate_ml:'ml drunk', ate_units:'How many', in_pack:'How many in the pack', num_empty:'Protein and calories will show here',
   over_pack:'The package says {n}. Were there two?', to_today:'today', to_yesterday:'yesterday', to_date:'{d}', log_to:'Log for {d}',
   added_saved:'Added and saved', updated:'Updated',
-  dish_title:'A dish without a label', shoot:'Photograph the dish', shoot_s:'The whole plate, before the first bite', gallery:'Choose from the gallery', or_write:'Or write what you ate',
+  need_name:'It needs a name, to find it next time.', dish_title:'A dish without a label', shoot:'Photograph the dish', shoot_s:'The whole plate, before the first bite', gallery:'Choose from the gallery', or_write:'Or write what you ate',
   write_ph:'e.g. chicken pad thai', get_est:'Get an AI estimate', fill_self:'Fill in ingredients myself', your_photo:'Your photo', replace:'Replace',
   what_ate_opt:'What did you eat (optional)', hidden_q:'What does the photo not show? (optional)', hidden_help:'Most useful: how much chicken, meat or tofu there was, and whether it was oily.',
   privacy:'The photo is sent to an outside AI service for analysis, and we do not keep it.', details:'Details', first_hint:'This is an estimate. It can be corrected before logging', last_one:'One estimate left for today',
@@ -177,8 +177,8 @@ function sumHTML(m, cap, o={}){
 const switchRow = (sub, on) => `<label class="card row"><span>${t('save_db')}<small class="sum__cap">${sub}</small></span><input class="switch" type="checkbox" role="switch" data-f="save" data-k="save"${on?' checked':''}></label>`;
 const pic = (src, size) => src ? `<img class="pic pic--${size}" src="${src}" alt="${esc(t('your_photo'))}">` : '';
 const notice = (icon, title, sub, more='') => `<div class="notice"><div class="notice__top">${icon?ic(I[icon]):''}<div><b>${title}</b><p>${sub}</p></div></div>${more}</div>`;
-const waysHTML = off => [['label','pack','way_label'],['ask','plate','way_dish']].map(([s,i,k])=>
-  `<button class="pick" data-way="${s}" data-k="way-${s}"${off?' disabled':''}>${ic(I[i],28)}<span><b>${t(k)}</b><small>${t(k+'_s')}</small></span></button>`).join('');
+const waysHTML = () => [['label','pack','way_label'],['ask','plate','way_dish']].map(([s,i,k])=>
+  `<button class="pick" data-way="${s}" data-k="way-${s}">${ic(I[i],28)}<span><b>${t(k)}</b><small>${t(k+'_s')}</small></span></button>`).join('');
 const dayName = (date, key) => date===todayStr() ? t(key+'_today') : date===shiftDate(todayStr(),-1) ? t(key+'_yesterday') : t(key+'_date',{d:date.slice(8)+'/'+date.slice(5,7)});
 const logText = () => t('log_to',{d:dayName(F.date,'to')});
 /* one line for a screen reader. It lives outside the sheets, so it is never cut off by one */
@@ -198,7 +198,7 @@ let draftTimer = 0, waitTimer = 0;
 const freshFlow = more => Object.assign({ id:uid(), date:curDate, name:'', screen:'ways', basis:'g', part:null, save:true, asked:{} }, more);
 function newFlow(name, screen){
   if(searching) exitSearch();
-  showFlow(freshFlow({ name, screen }));
+  showFlow(freshFlow({ name, screen, unnamed:!name }));
 }
 async function showFlow(f, photoId){
   F = f; PHOTO = '';
@@ -299,6 +299,7 @@ function amountScreen(){
     const pack = parseNum(a.pack);
     body += live('over', r && pack>0 && r.n>pack+0.5 ? note(t('over_pack',{n:bdi(amountText(pack,a.unit))})) : '');
   }
+  if(F.unnamed) body = field('name', t('what_ate'), F.name) + live('noname', note(F.nameless && !F.name.trim() ? t('need_name') : '')) + body;
   const cap = r ? (w ? amountText(r.n,a.unit) : a.serving ? num(r.n)+' × '+servingText(a.serving) : num(r.n)+' '+t('em_unit')) : '';
   return {
     title: editing ? esc(F.name) : t(ml?'how_much_ml':'how_much'), left: editing ? 'cancel' : 'back',
@@ -332,6 +333,7 @@ async function changeDayRead(date, eid, fn){
 }
 async function logAmount(){
   const a = F.amt, r = amountNow(); if(!r) return;
+  if(F.unnamed && !F.name.trim()){ F.nameless = true; paint(); flowEl('[data-k="name"]').focus(); say(t('need_name')); return; }
   const w = weighed(a.unit), date = F.date, id = F.id;
   const last = { amount:r.n, how:a.how, part:a.how==='part' ? a.part : null };
   const pack = parseNum(a.pack), units = parseNum(a.packUnits);
@@ -522,13 +524,15 @@ function capText(){
 }
 
 /* ---------------- the screens ---------------- */
+const privacyLine = () => `<p class="sum__cap sum__cap--in">${t('privacy')} <button class="lnk" data-a="privacy" data-k="privacy">${t('details')}</button></p>`;
 const SCREENS = {
-  ways: () => ({ title:t('food_new'), left:'cancel', focus:'name',
-    body: field('name', t('what_ate'), F.name) + `<h3 class="h">${t('what_have')}</h3>` + live('ways', `<div class="list">${waysHTML(!F.name.trim())}</div>`) }),
+  // no name is asked here: a photo gets one from the estimate, and a package is named before it is logged
+  ways: () => ({ title:t('food_new'), left:'cancel',
+    body: `<h3 class="h">${t('what_have')}</h3><div class="list">${waysHTML()}</div>` }),
 
   label: () => {
     const c = labelCheck();
-    return { title:esc(F.name), left:'cancel', focus:'kcal',
+    return { title:esc(F.name)||t('way_label'), left:'cancel', focus:'kcal',
       body: `<div class="label" role="img" aria-label="${esc(t('lab_aria'))}"><div><span>${t('lab_head')}</span><span>${t('basis_'+F.basis)}</span></div><div class="hit"><span>${t('lab_kcal')}</span><i></i></div><div class="hit"><span>${t('lab_protein')}</span><i></i></div></div>
         <div class="fldset">${seg('basis', [['g',t('basis_g')],['ml',t('basis_ml')],['unit',t('basis_unit')]], F.basis, t('basis_aria'))}</div>
         <div class="grid2 grid2--keep">${field('kcal', t('f_kcal'), F.kcal, {num:1, go:'next'})}${field('protein', t('f_protein'), F.protein, {num:1})}</div>`
@@ -550,16 +554,16 @@ const SCREENS = {
         foot: manual('primary') };
     }
     const last = !no && estimatesLeft()===1, small = last ? t('last_one') : !AI.hinted ? t('first_hint') : '';
-    const foot = no ? manual('primary') : (small?hint(small):'') + btn('estimate', t('get_est'), 'primary', !F.photo && !F.name.trim()) + (has ? link('toList', t('to_list')) : link('manual', t('fill_self')));
+    const foot = no ? manual('primary') : (small?hint(small):'') + (F.photo || F.name.trim() ? btn('estimate', t('get_est')) : '') + (has ? link('toList', t('to_list')) : link('manual', t('fill_self')));
     if(!F.photo) return { title:t('dish_title'), left:'cancel', foot,
       body: `<button class="shot" data-a="shoot" data-k="shoot">${ic(I.camera,44,1.5)}<b>${t('shoot')}</b><small>${t('shoot_s')}</small></button>${link('gallery', t('gallery'), 'textbtn--mid')}`
-        + field('name', t('or_write'), F.name, {ph:t('write_ph')}) };
+        + field('name', t('or_write'), F.name, {ph:t('write_ph')}) + privacyLine() };
     return { title:t('dish_title'), left:'cancel', foot,
       body: (no ? (q ? notice('clock', t('st_quota'), t('st_quota_mid')) : accountNotice()) : '')
         + pic(PHOTO,'l') + `<div class="picbar"><span>${t('your_photo')}</span>${link('gallery', t('replace'))}</div>`
         + field('name', t('what_ate_opt'), F.name)
         + `<div class="fldset">${field('words', t('hidden_q'), F.words)}<span class="sum__cap sum__cap--in">${t('hidden_help')}</span></div>`
-        + `<p class="sum__cap sum__cap--in">${t('privacy')} <button class="lnk" data-a="privacy" data-k="privacy">${t('details')}</button></p>` };
+        + privacyLine() };
   },
   privacy: () => ({ title:t('priv_title'), left:'back',
     body:`<div class="card prose"><p>${t('priv_1')}</p><p>${t('priv_2')}</p><p>${t('priv_3')}</p><p><a href="https://ai.google.dev/gemini-api/terms" target="_blank" rel="noopener">${t('priv_link')}</a></p></div>` }),
@@ -884,7 +888,7 @@ function renderNotices(){
   for(const w of lost) html.push(`<div class="notice"><div class="notice__top"><div><b>${t('failed_one',{x:bdi(foodName(w))})}</b><p>${failedText(w.pending)}</p></div>${w.pending.photo?`<img class="pic pic--s" data-photo="${esc(w.id)}" alt="${esc(t('your_photo'))}">`:''}</div>
       <div class="actions">${CAN_RETRY.includes(w.pending.cause) ? act('retry',w,t('retry')) : ''}${act('fill',w,t('fill_items'))}${act('del',w,t('del_entry'),'textbtn btn--danger')}</div></div>`);
   // one draft at a time, the newest, so the rings stay in sight
-  for(const d of DRAFTS.list.filter(x=>!F || F.id!==x.id).slice(-1)) html.push(notice('pen', t('draft_q',{x:bdi((d.name||'').trim()||t('dish_title'))}), t('draft_s'),
+  for(const d of DRAFTS.list.filter(x=>!F || F.id!==x.id).slice(-1)) html.push(notice('pen', t('draft_q',{x:bdi((d.name||'').trim()||t(d.screen==='label'||d.screen==='amount' ? 'way_label' : 'dish_title'))}), t('draft_s'),
       `<div class="actions">${act('cont',d,t('cont'))}${act('drop',d,t('del'),'textbtn btn--danger')}</div>`));
   const next = html.join('');
   if(wrap.dataset.html===next) return;          // left alone, so a button under the finger never moves
@@ -931,7 +935,10 @@ async function tookPhoto(file){
   try{ data = await fileToResizedJpeg(file); await idbPut('meta', { key:photoKey(f.id), data }); }
   catch(e){ console.warn('photo', e); showToast(t('bad_photo')); return; }
   if(F!==f) return;
-  PHOTO = data; f.photo = true; f.stuck = ''; f.dish = f.prev = null; go('ask');
+  // a new photo goes straight to the estimate. One that replaces another waits, next to what was written about it
+  const send = (!f.photo || f.screen==='stuck') && !canAsk();
+  PHOTO = data; f.photo = true; f.stuck = ''; f.dish = f.prev = null;
+  if(send) A.estimate(); else go('ask');
 }
 function wireFlow(){
   const el = document.getElementById('sheetFlow');
