@@ -241,7 +241,10 @@ button.entry__main:active{opacity:.45}
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   box-shadow:0 10px 30px rgb(0 0 0 / .25);opacity:0;pointer-events:none;
   transition:transform 260ms cubic-bezier(.2,.9,.3,1),opacity 200ms;width:max-content;max-width:calc(100vw - 32px)}
-.toast>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast>span,.toast__two>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the amount moves to a second line before the name is cut */
+.toast>.toast__two{display:flex;flex-wrap:wrap;column-gap:4px;line-height:2rem}
+.toast__two>span{max-width:100%}
 [dir=rtl] .toast{padding:8px 18px 8px 8px}
 .toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .toast:not(:has(button)){padding-inline:18px}

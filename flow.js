@@ -249,7 +249,7 @@ async function putEntry(date, entry, food, ops=[]){
       else if(i>=0) day.entries.splice(i,1);
       if(entry.pending) stopRun(entry.pending.id);
       return food ? [foodBefore ? ['foods', foodBefore] : ['foods', null, food.id]] : [];
-    }).then(queueTick),
+    }).then(()=>relearn(entry.food_id)).then(queueTick),
     redo: () => put([]).then(queueTick)
   };
 }
@@ -412,25 +412,50 @@ function tookEstimate(f, dish, err){
   f.stuck = err.why; f.again = again;
   if(f.screen==='wait' || f.screen==='stuck') go('stuck');
 }
-/* a correction in words. Amounts that were corrected by hand, and rows added by hand, stay */
+/* a correction in words. The new list is the whole dish, so what it left out is out, and three things are guarded:
+   an amount that was corrected by hand stays, unless the new words give another number for it,
+   a row that was removed by hand does not come back, and a guarded row that went missing is offered back. */
+const nameWords = s => norm(s).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>1);
+const shareWord = (a, b) => { const w = nameWords(b); return nameWords(a).some(x=>w.includes(x)); };
+const saidIn = (text, name) => nameWords(name).some(w=>norm(text).includes(w));
 function mergeFix(f, dish){
-  f.prev = f.dish;
-  const items = dish.items.slice();
-  // the model is asked to keep the id of each row. When it didn't, the same name is the same row
-  const same = old => { const i = items.findIndex(x=>x.was===old.id); return i>=0 ? i : items.findIndex(x=>!x.was && norm(x.name_he)===norm(old.name_he)); };
-  for(const old of f.dish.items){
+  const text = f.fix||'', was = f.dish.items, ids = new Set(was.map(i=>i.id));
+  let items = dish.items.filter(n=>ids.has(n.was) || saidIn(text, n.name_he) || !(f.removed||[]).some(r=>norm(r)===norm(n.name_he)));
+  const fresh = new Set(items.filter(n=>!ids.has(n.was)));
+  const dropped = [];
+  for(const old of was){
     const own = old.src==='list' || old.src==='like';
     if(!old.fixed && !own) continue;
-    const i = same(old);
-    if(own){ if(i>=0) items[i] = old; else items.push(old); }
-    else if(i<0) items.push(old);
-    else if(items[i].unit===old.unit) Object.assign(items[i], { amount:old.amount, fixed:true });
+    // the model is asked to keep the id of each row. When it didn't, the name tells
+    const n = items.find(x=>x.was===old.id) || [...fresh].find(x=>norm(x.name_he)===norm(old.name_he)) || [...fresh].find(x=>shareWord(x.name_he, old.name_he));
+    if(!n){
+      // gone on purpose: said so, named in the words, or something new took its place. Otherwise it was only forgotten
+      if(dish.gone.includes(old.id) || saidIn(text, old.name_he) || fresh.size) dropped.push(old); else items.push(old);
+      continue;
+    }
+    fresh.delete(n);
+    if(n.src==='written' && /\d/.test(n.quote) && text.includes(n.quote)) continue;       // the newer words win
+    if(shareWord(n.name_he, old.name_he) && (own || n.unit!==old.unit)){ items = items.map(x=>x===n ? old : x); continue; }
+    // the request gave this amount, so numbers that came in another unit are for the same amount
+    if(n.unit!==old.unit) Object.assign(n, { unit:old.unit, base:old.amount });
+    Object.assign(n, { amount:old.amount, ai:old.ai||old.amount, fixed:!!old.fixed });
   }
+  f.prev = f.dish;
   f.dish = { items, mine:null, est:'ai', photo:!!f.photo, reworded:true };
+  return dropped;
+}
+function offerBack(list){
+  const id = F.id;
+  showToast(t('taken_out',{x:list.map(foodName).join(', ')}), t('undo'), ()=>{ hideToast(); if(F && F.id===id){ F.dish.items = F.dish.items.concat(list); go('list'); saySum(t('whole')); } });
 }
 function tookFix(dish, err){
   F.fixing = false;
-  if(dish){ mergeFix(F, dish); go('list'); saySum(t('st_arrived')); return; }
+  if(dish){
+    const dropped = mergeFix(F, dish);
+    go('list'); saySum(t('st_arrived'));
+    if(dropped.length) offerBack(dropped);
+    return;
+  }
   const key = { offline:'st_offline', busy:'st_busy', slow:'st_slow', account:'st_account', refused:'st_refused' }[err.why] || 'st_cut';
   go('list'); showToast(t(key));
 }
@@ -570,7 +595,7 @@ const SCREENS = {
       body: field('itAmt', t('how_was'), F.itAmt, {num:1, em:t('em_'+i.unit)})
         + `<div class="presets">${steps.map(v=>`<button class="btn btn--secondary" data-a="itStep" data-v="${v}" data-k="st-${v}" aria-label="${esc(amountText(v,i.unit))}">${num(v)}</button>`).join('')}</div>`
         + (i.ai && i.src!=='written' ? `<p class="sum__cap sum__cap--under">${t('ai_guess',{a:bdi(amountText(i.ai,i.unit))})}</p>` : '')
-        + live('now', `<div class="sum sum--part"><span>${esc(name)}</span><b>${ok?pText(m.protein):''}</b><b>${ok?bdi(t('big_k',{n:m.kcal})):''}</b></div>`)
+        + live('now', `<div class="sum sum--part"><span>${esc(name)}</span><b>${ok?pText(m.protein):''}</b><b>${ok?kBig(m.kcal):''}</b></div>`)
         + (F.itNew ? '' : `<button class="card row row--destructive" data-a="dropItem" data-k="dropItem">${i.ai ? t('not_in_dish',{x:esc(name)}) : t('out_list')}</button>`),
       foot: sumHTML(whole, t('whole'), {about:!!dishMark(F.dish)}) + btn('setItem', t(F.itNew?'add':'update'), 'primary', !ok) };
   },
@@ -598,7 +623,7 @@ const SCREENS = {
     const s = F.stuck, wait = s==='offline'||s==='busy'||s==='slow', title = nameTitle();
     if(s==='arrived'){
       const m = dishTotal(F.dish);
-      return { title, left:'back', body:notice('done', t('st_arrived'), t(F.photo ? 'st_arrived_s' : 'st_arrived_n',{p:bdi(t('big_g',{n:m.protein})),k:bdi(t('big_k',{n:m.kcal.toLocaleString('en-US')}))}))
+      return { title, left:'back', body:notice('done', t('st_arrived'), t(F.photo ? 'st_arrived_s' : 'st_arrived_n',{p:pBig(m.protein), k:kBig(m.kcal)}))
         + partSeg('part', F.part, partLabel()) + switchRow(t('save_list'), F.save), foot:btn('toList', t('to_list')) };
     }
     if(wait) return { title, left:'back',
@@ -806,7 +831,7 @@ async function setPart(){
   if(ed.food){                                  // a saved dish: log it in the chosen part
     const x = FMAP[ed.food], entry = { eid:uid(), food_id:x.id, name_he:x.name_he, name_en:x.name_en, part:f.part, dish:JSON.parse(JSON.stringify(x.dish)), at:new Date().toISOString() };
     setDishNumbers(entry);
-    return finish(f.date, entry, Object.assign({}, x, { last_part:f.part, use_count:(x.use_count||0)+1, last_used:Date.now() }), [], t('added_part',{p:partText(f.part)}));
+    return finish(f.date, entry, Object.assign({}, x, { last_part:f.part, use_count:(x.use_count||0)+1, last_used:Date.now() }), [], [t('added')+' · '+foodName(x), partText(f.part)]);
   }
   let entry; await changeDayRead(f.date, ed.eid, e=>{ entry = JSON.parse(JSON.stringify(e)); });
   if(!entry) return;
@@ -831,7 +856,7 @@ async function swapFood(next, was, msg){
 function renderNotices(){
   const wrap = document.getElementById('notices'); if(!wrap) return;
   const all = watched(), got = all.filter(w=>w.arrived), lost = all.filter(w=>w.pending && w.pending.failed);
-  const nums = w => ({ p:bdi(t('big_g',{n:rnd(w.protein)})), k:bdi(t('big_k',{n:rnd(w.kcal).toLocaleString('en-US')})) });
+  const nums = w => ({ p:pBig(w.protein), k:kBig(w.kcal) });
   const act = (n, w, text, cls='btn btn--secondary') => `<button class="${cls}" data-n="${n}" data-date="${w.date||''}" data-eid="${esc(w.eid||w.id)}">${text}</button>`;
   const html = [];
   if(got.length===1){
@@ -861,7 +886,7 @@ const N = {
     let entry; await changeDayRead(date, eid, e=>{ entry = e; }); if(!entry) return;
     try{ await dropEntry(date, eid); }catch(err){ notSaved(err); return; }
     renderDay();
-    offerUndo(t('removed')+' · '+foodName(entry), ()=>addEntry(date, entry), ()=>dropEntry(date, eid));
+    offerUndo(t('removed')+' · '+foodName(entry), ()=>addEntry(date, entry).then(()=>relearn(entry.food_id)), ()=>dropEntry(date, eid));
   },
   cont(d, id){
     const x = DRAFTS.list.find(y=>y.id===id); if(!x) return;

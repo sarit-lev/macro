@@ -58,6 +58,7 @@ const DISH_SCHEMA = {
   properties:{
     dish_name_he:{type:'string', description:'Short natural Hebrew name for the whole dish, no quantities'},
     dish_name_en:{type:'string', description:'Short natural English name for the whole dish'},
+    removed_ids:{ type:'array', items:{type:'string'}, description:'When correcting an existing list: the ids of rows that were not in the dish after all, including a row replaced by another food. Otherwise empty.' },
     components:{
       type:'array',
       description:'One entry per ingredient. Empty when no food or dish can be recognised.',
@@ -83,7 +84,7 @@ const DISH_SCHEMA = {
       }
     }
   },
-  required:['dish_name_he','dish_name_en','components'],
+  required:['dish_name_he','dish_name_en','components','removed_ids'],
   additionalProperties:false
 };
 const DISH_SYSTEM = [
@@ -108,9 +109,9 @@ function dishPrompt(input){
   if(input.fix){
     p.push('This is the current list, for the whole dish: ' + JSON.stringify(input.fix.items));
     if(input.fix.removed.length) p.push('The user removed these because they were not in the dish. Do not bring them back: ' + JSON.stringify(input.fix.removed));
-    p.push('Rows with "fixed": true hold an amount the user corrected. Keep their id, amount and unit.');
+    p.push('Rows with "fixed": true hold an amount the user corrected. Keep their id, amount and unit, unless the correction gives another amount for them or says they were not in the dish.');
     p.push('The user says this is wrong: ' + JSON.stringify(input.fix.text));
-    p.push('Return the full corrected list. Keep the id of every row that continues an existing one, and change only what the correction calls for.');
+    p.push('Return the full corrected list. Keep the id of every row that is the same food as before. A different food gets an empty id, and the id of the row it replaces goes in removed_ids. Leave out only what the correction says was not there, and change only what the correction calls for.');
   } else p.push('List the ingredients.');
   return p.join('\n');
 }
@@ -239,7 +240,8 @@ function readDish(raw, input){
   const main = items.reduce((a,b)=> b.protein>a.protein ? b : a);
   const rank = i => i===main ? 0 : i.src==='assumed' ? 1 : 2;
   items.sort((a,b)=>rank(a)-rank(b));
-  return { name_he:String(raw.dish_name_he||'').trim().slice(0,60), name_en:String(raw.dish_name_en||'').trim().slice(0,60), items };
+  return { name_he:String(raw.dish_name_he||'').trim().slice(0,60), name_en:String(raw.dish_name_en||'').trim().slice(0,60), items,
+    gone:(Array.isArray(raw.removed_ids) ? raw.removed_ids : []).map(String) };
 }
 
 async function estimateDish(input, signal){
