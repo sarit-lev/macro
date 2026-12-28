@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Macro: הערכה של AI, הצגה ותיקון</title>
+<style>
+:root{--ink:#222;--mid:#5f5f5f;--line:#9a9a9a;--soft:#e4e4e4;--bg:#f6f6f6;--card:#fff;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:32px;line-height:1.25;margin:4px 0 12px}
+h2{font-size:24px;margin:56px 0 8px;line-height:1.3}
+h3{font-size:18px;margin:32px 0 8px}
+p,ul,ol{max-width:720px;margin:8px 0}
+.meta,.cap{color:var(--mid);font-size:15px}
+a{color:inherit}
+bdi,.n{unicode-bidi:isolate}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;background:var(--card);font-size:15px;line-height:1.5}
+th,td{border:1px solid #cfcfcf;padding:10px 12px;text-align:start;vertical-align:top}
+th{background:#ececec}
+.wide{min-width:760px}
+svg.flow{display:block;width:100%;max-width:760px;margin:16px auto;background:var(--card);border:1px solid #cfcfcf;border-radius:8px}
+svg.flow text{font:15px system-ui,-apple-system,Arial,sans-serif;fill:var(--ink);text-anchor:middle;direction:rtl}
+svg.flow .s{font-size:13px;fill:var(--mid)}
+svg.flow .b{fill:#fff;stroke:#444;stroke-width:1.5}
+svg.flow .q{fill:#ececec;stroke:#444;stroke-width:1.5}
+svg.flow .e{fill:#333;stroke:#333}
+svg.flow .e+text{fill:#fff}
+svg.flow .ai{fill:#fff;stroke:#444;stroke-width:2;stroke-dasharray:6 5}
+svg.flow .l{fill:none;stroke:#444;stroke-width:1.5;marker-end:url(#a)}
+/* wireframes */
+.screens{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:36px 24px;margin:16px 0;align-items:start}
+figure{margin:0}
+figcaption{margin:0 0 10px;font-size:15px;line-height:1.5}
+figcaption b{display:block;font-size:17px}
+.ph{width:300px;max-width:100%;min-height:540px;margin:0 auto;border:2px solid #444;border-radius:26px;background:#fff;padding:14px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.4}
+.ph .bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid var(--soft);padding-bottom:10px;font-size:14px}
+.ph .bar>:last-child{justify-self:end}
+.ph .bar b{font-size:15px}
+.f{border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lab{font-size:13px;color:var(--mid);margin-bottom:-6px}
+.btn{border:1.5px solid #444;border-radius:10px;padding:10px;min-height:48px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.btn small,.row small{color:var(--mid);font-size:13px}
+.pri{background:#333;color:#fff;margin-top:auto}
+.chips{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.chips span{border:1px solid var(--line);border-radius:8px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px}
+.chips .on{background:#333;color:#fff;border-color:#333}
+.sum{background:#ececec;border-radius:8px;padding:10px;text-align:center}
+.sum b{font-size:20px;display:block}
+.row{border:1px solid var(--soft);border-radius:8px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row .k{border:1px solid var(--line);border-radius:8px;min-height:44px;min-width:58px;display:flex;align-items:center;justify-content:center;padding:0 8px;font-size:14px}
+.aiz{border:2px dashed #444;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:6px;min-height:130px}
+.lk{text-decoration:underline;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;font-size:14px}
+.rings{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+.rings div{border:1px solid var(--line);border-radius:10px;padding:8px}
+.rings b{font-size:22px;display:block}
+.toast{background:#333;color:#fff;border-radius:22px;padding:6px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;margin-top:auto;min-height:44px}
+.toast u{white-space:nowrap}
+.gap{flex:1}
+.tag{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;border:1.5px dashed #444;border-radius:12px;font-size:12px;font-weight:700;padding:0 7px;background:#fff;color:#222;direction:ltr}
+.label{border:1px solid var(--line);font-size:13px}
+.label div{display:flex;justify-content:space-between;padding:4px 8px;border-top:1px solid var(--soft)}
+.label div:first-child{border:0;background:#ececec}
+.label .hit{font-weight:700;outline:2px solid #333;outline-offset:-2px}
+.nw{white-space:nowrap}
+.tag{white-space:nowrap}
+@media(max-width:700px){svg.flow{min-width:620px}
+.opt.wide{min-width:0}.opt,.opt tbody,.opt tr,.opt td{display:block}.opt tr:first-child{display:none}
+.opt tr{border:1px solid #cfcfcf;margin-bottom:12px}.opt td{border:0;padding:8px 12px}
+.opt td[data-l]::before{content:attr(data-l);display:block;color:var(--mid);font-size:13px}}
+.ph .k{text-align:center;flex:none}
+.ph .row b{font-weight:700}
+</style>
+</head>
+<body><main>
+<p class="meta">🤝 AI UX designer · 28/12/2026 · ממשיך את <a href="flow.html">הזרימה</a> (165c6a6) · סקיצה, בלי עיצוב סופי ובלי נוסח סופי</p>
+<h1>איך מציגים הערכה של AI, ואיך מתקנים אותה</h1>
+<p>המתאמן לא יודע אם 1,030 קלוריות זה נכון. הוא כן יודע אם היו שם 150 גרם עוף, ואם המנה הייתה שמנונית. לכן ההערכה היא <b>רשימת מרכיבים עם כמויות</b>. מתקנים כמות, והאפליקציה מחשבת מחדש בלי לפנות שוב ל-AI.</p>
+<ul>
+<li><b>אותה רשימה בכל ארבע האפשרויות.</b> ב-א׳, ב-ב׳ וב-ד׳ ה-AI ממלא אותה. ב-ג׳ המתאמן ממלא לבד. מה שמשתנה הוא איך מגיעים אליה.</li>
+<li><b>החלבון ראשון.</b> במחקר על 802 ארוחות מצולמות, כל שמונת המודלים שנבדקו העריכו חלבון נמוך מדי, והכי הרבה בארוחות עתירות חלבון <a href="#src">[1]</a>. אלה הארוחות של הקהל שלנו, ולכן שורת החלבון העיקרית תמיד בראש.</li>
+<li><b>בלי ״הערכה בטוחה״.</b> היום ה-AI מדרג את עצמו, ואף אחד לא בדק אם הדירוג נכון. במקומו כתוב ליד כל מרכיב מאיפה הכמות: כתבת, בצילום, או הנחה.</li>
+</ul>
+
+<h2 id="cost">מה זה מוסיף לבחירה בין ארבע האפשרויות</h2>
+<p>אלה מחירים שלא כתובים בזרימה. הבחירה של שרית.</p>
+<div class="scroll"><table class="opt wide">
+<tr><th>אפשרות</th><th>מה התגלה</th><th>מה זה אומר</th></tr>
+<tr><td><b>א. הצ׳אט שכבר יש לו</b></td><td data-l="מה התגלה">
+<b>הצילום לא עובר בהעתקה.</b> מעתיקים טקסט, ואת הצילום מצרפים שוב בצ׳אט.<br>
+<b>הפרטיות נקבעת בצ׳אט.</b> ב-Gemini, לפי ההגדרות, צ׳אטים וצילומים יכולים לשמש לאימון ולהגיע לבודקים אנושיים, ומה שנבדק נשמר עד שלוש שנים <a href="#src">[4]</a>. ב-Claude זה תלוי בהגדרה של המשתמש <a href="#src">[5]</a>.<br>
+<b>המבנה לא מובטח.</b> צ׳אט יכול לענות בטבלה, בטווח או בלי מרכיבים.</td>
+<td data-l="מה זה אומר">הזולה ביותר לבנייה, אבל יש בה הכי הרבה מצבי כישלון. צריך לשמור טיוטה במכשיר, כי הטלפון עלול לסגור את האפליקציה ברקע.</td></tr>
+<tr><td><b>ב. האפליקציה משלמת</b></td><td data-l="מה התגלה">
+<b>המודל הזול הוא הכי חלש בחלבון.</b> במחקר, Haiku 5.5 העריך את החלבון היומי נמוך ב-29% בממוצע, ו-Opus 5.5 נמוך ב-8% <a href="#src">[1]</a>.<br>
+<b>יש תקרה.</b> מגבלת השימוש יוצרת מצב נוסף: ״נגמרו ההערכות להיום״.</td>
+<td data-l="מה זה אומר">לא לתכנן לפי 0.2 סנט לצילום. עד שבודקים על מנות אמיתיות, כדאי לתכנן לפי 3 עד 8 סנט, לפי האומדן שבזרימה.</td></tr>
+<tr><td><b>ג. בלי AI</b></td><td data-l="מה התגלה">
+<b>אף אחד לא מזכיר את מה שלא רואים.</b> שמן ורוטב יכולים להוסיף הרבה קלוריות, והמתאמן צריך לזכור אותם לבד.</td>
+<td data-l="מה זה אומר">מסך 7 צריך לשאול על שמן ורוטב. AI 1, 2, 4 ו-6 יורדות, ומ-AI 3 נשארת הרשימה.</td></tr>
+<tr><td><b>ד. מפתח אישי</b></td><td data-l="מה התגלה">
+<b>כל ניסיון עולה למתאמן,</b> גם תיקון במילים, ואולי גם בקשה שעצר.<br>
+<b>מפתח שגוי נשמר בשקט.</b> היום מופיע ״המפתח נשמר״ בלי בדיקה (<span dir="ltr">app.js:1164</span>), והשגיאה מגיעה רק ליד השולחן.</td>
+<td data-l="מה זה אומר">לבדוק את המפתח כשמדביקים אותו, ולומר מתי נגמר הקרדיט.</td></tr>
+</table></div>
+
+<h2>שש הנקודות בקצרה</h2>
+<div class="scroll"><table class="opt wide">
+<tr><th>נקודה</th><th>ההחלטה</th><th>א. צ׳אט</th><th>ב. האפליקציה משלמת</th><th>ג. בלי AI</th><th>ד. מפתח אישי</th></tr>
+<tr><td><b>AI 1</b> לפני שמבקשים</td><td data-l="ההחלטה">שורה אחת על מה עוזר, שורה אחת על לאן זה נשלח</td><td data-l="א. צ׳אט">״להעתיק שאלה לצ׳אט״. הצילום מצורף שם</td><td data-l="ב. האפליקציה משלמת">נשלח לשרת של Macro ומשם ל-Anthropic</td><td data-l="ג. בלי AI">הכפתור הוא ״לבנות ממרכיבים״</td><td data-l="ד. מפתח אישי">נשלח ישר ל-Anthropic, בתשלום מהחשבון שלו</td></tr>
+<tr><td><b>AI 2</b> המתנה</td><td data-l="ההחלטה">מה קורה עכשיו, ועצירה שלא מאבדת כלום</td><td data-l="א. צ׳אט">מסך ״מחכים לתשובה״ עם הדבקה</td><td data-l="ב. האפליקציה משלמת">המתנה עם ״לעצור״</td><td data-l="ג. בלי AI">אין</td><td data-l="ד. מפתח אישי">כמו ב׳</td></tr>
+<tr><td><b>AI 3</b> הצגה ותיקון</td><td data-l="ההחלטה">רשימת מרכיבים. תיקון כמות מחושב במכשיר</td><td data-l="א. צ׳אט">אותו מסך. בלי מרכיבים בתשובה, מתקנים את הסכום</td><td data-l="ב. האפליקציה משלמת">אותו מסך</td><td data-l="ג. בלי AI">אותה רשימה, ריקה, בלי הכיתוב AI</td><td data-l="ד. מפתח אישי">אותו מסך</td></tr>
+<tr><td><b>AI 4</b> כישלון</td><td data-l="ההחלטה">מה קרה, והצעד שמתאים לסיבה ראשון</td><td data-l="א. צ׳אט">תשובה שלא נקראה</td><td data-l="ב. האפליקציה משלמת">רשת, עומס, מכסה</td><td data-l="ג. בלי AI">אין</td><td data-l="ד. מפתח אישי">רשת, עומס, מפתח, קרדיט</td></tr>
+<tr><td><b>AI 5</b> אחרי השמירה</td><td data-l="ההחלטה">המילה ״הערכה״ נשארת בשורה, גם מחר</td><td data-l="א. צ׳אט">כן</td><td data-l="ב. האפליקציה משלמת">כן</td><td data-l="ג. בלי AI">״ממרכיבים״</td><td data-l="ד. מפתח אישי">כן</td></tr>
+<tr><td><b>AI 6</b> צילום תווית</td><td data-l="ההחלטה">לא בגרסה הראשונה</td><td data-l="א. צ׳אט">לא להציע</td><td data-l="ב. האפליקציה משלמת">אפשר בהמשך</td><td data-l="ג. בלי AI">אין</td><td data-l="ד. מפתח אישי">אפשר בהמשך</td></tr>
+</table></div>
+
+<h2>המסכים</h2>
+<p class="cap">רוחב טלפון, באותה שפה של סקיצות הזרימה. המספרים הם דוגמה.</p>
+
+<h3 id="ai1">AI 1. לפני שמבקשים</h3>
+<div class="screens">
+<figure><figcaption><b>4. באפשרויות ב׳ ו-ד׳</b>העזרה מופיעה מתחת לשדה, במקום שבו כותבים. שורת הפרטיות מופיעה כשיש צילום.</figcaption>
+<div class="ph"><div class="bar"><span>ביטול</span><b>מנה בלי תווית</b><span></span></div>
+<span class="lab">מה אכלת</span><div class="f"><span>פאד תאי עוף</span></div>
+<span class="lab">מה היה בה, ובאיזה גודל (רשות)</span><div class="f" style="min-height:66px;align-items:flex-start"><span>צלחת גדולה, הרבה עוף</span></div>
+<div class="cap" style="font-size:14px">הכי עוזר: כמה עוף, בשר או טופו היה, ואם המנה הייתה שמנונית.</div>
+<div class="f"><span>צילום אחד צורף</span><span>הסרה</span></div>
+<div class="cap" style="font-size:14px">הצילום נשלח ל-Anthropic כדי לקבל הערכה. Macro לא שומר אותו.</div>
+<div class="btn pri">לקבל הערכה מ-AI</div>
+<div class="lk">בלי הערכה: לבנות ממרכיבים</div></div></figure>
+
+<figure><figcaption><b>4. באפשרות א׳</b>אין שדה צילום, כי Macro לא יכול להעביר אותו בהעתקה. השאלה מזכירה לצרף אותו.</figcaption>
+<div class="ph"><div class="bar"><span>ביטול</span><b>מנה בלי תווית</b><span></span></div>
+<span class="lab">מה אכלת</span><div class="f"><span>פאד תאי עוף</span></div>
+<span class="lab">מה היה בה, ובאיזה גודל (רשות)</span><div class="f" style="min-height:66px;align-items:flex-start"><span>צלחת גדולה, הרבה עוף</span></div>
+<div class="cap" style="font-size:14px">הכי עוזר: כמה עוף, בשר או טופו היה, ואם המנה הייתה שמנונית.</div>
+<div class="row" style="display:block"><b>איך זה עובד</b><br>1. מעתיקים את השאלה<br>2. מדביקים ב-Claude או ב-Gemini, ואפשר לצרף שם צילום<br>3. מעתיקים את התשובה וחוזרים לכאן</div>
+<div class="cap" style="font-size:14px">מה ששולחים לצ׳אט נשמר לפי ההגדרות שלו.</div>
+<div class="btn pri">להעתיק את השאלה</div>
+<div class="lk">בלי הערכה: לבנות ממרכיבים</div></div></figure>
+</div>
+<ul>
+<li><b>למה דווקא כמויות:</b> במחקר על 195 מנות עם ChatGPT-5, הטעות הממוצעת ירדה מ-123 קלוריות עם צילום בלבד ל-53 כשנוספה רשימת מרכיבים עם כמויות. מילים עם כמויות ובלי צילום הגיעו ל-67 <a href="#src">[2]</a>.</li>
+<li><b>שם לבד מספיק.</b> העזרה היא הצעה. אין אזהרה ואין שדה חובה.</li>
+<li><b>בפעם הראשונה</b> נוספת שורה אחת: ״זו הערכה, ואפשר לתקן אותה לפני הרישום״. אחר כך היא לא חוזרת.</li>
+<li><b>ב-ד׳</b> המחיר מופיע פעם אחת, בהגדרת המפתח. ב-ב׳ מספר ההערכות שנשארו מופיע רק כשנשארו מעט.</li>
+<li><b>מיקום הצילום לא נשלח</b> ב-ב׳ וב-ד׳. האפליקציה מציירת מחדש את התמונה ומקטינה אותה (<span dir="ltr">app.js:607-616</span>), ופרטי המקור לא נכנסים. ב-א׳ המתאמן מצרף את הקובץ המקורי.</li>
+</ul>
+
+<h3 id="ai2">AI 2. המתנה ועצירה</h3>
+<div class="screens">
+<figure><figcaption><b>בין 4 ל-5, ב-ב׳ וב-ד׳</b>מה שנכתב נשאר מול העיניים. הכפתור ״לעצור״ נשאר באותו מקום עד הסוף.</figcaption>
+<div class="ph"><div class="bar"><span>חזרה</span><b>פאד תאי עוף</b><span></span></div>
+<div class="row"><span>צלחת גדולה, הרבה עוף<br><small>צילום אחד</small></span></div>
+<div class="aiz" style="justify-content:center;text-align:center"><b>ה-AI מעריך את המרכיבים</b><span class="cap">אחרי 15 שניות: ״זה לוקח יותר מהרגיל״</span></div>
+<div class="gap"></div>
+<div class="btn">לעצור</div></div></figure>
+
+<figure><figcaption><b>בין 4 ל-5, ב-א׳</b>כאן מחכים לאדם. המסך הזה נפתח גם אם האפליקציה נסגרה בינתיים.</figcaption>
+<div class="ph"><div class="bar"><span>חזרה</span><b>פאד תאי עוף</b><span></span></div>
+<div class="row"><span>השאלה הועתקה</span><span class="k">שוב</span></div>
+<div class="aiz" style="justify-content:center;text-align:center"><b>חזרת עם תשובה?</b><span>מעתיקים את כולה, ולוחצים כאן</span></div>
+<div class="btn pri" style="margin-top:0">להדביק את התשובה</div>
+<div class="gap"></div>
+<div class="btn"><b>לבנות ממרכיבים</b></div>
+<div class="btn"><b>לרשום ולהשלים אחר כך</b></div></div></figure>
+</div>
+<ul>
+<li><b>בלי אחוזים ובלי שלבים מומצאים.</b> האפליקציה שולחת בקשה אחת ולא יודעת כמה נשאר. מותר לומר רק מה שהיא יודעת: מכינים את הצילום, ואז ה-AI מעריך.</li>
+<li><b>״לעצור״</b> מחזיר למסך 4 עם השם, הפירוט והצילום. תשובה שמגיעה אחרי העצירה נזרקת.</li>
+<li><b>אחרי 60 שניות</b> עוצרים ועוברים ל-AI 4. המספרים 15 ו-60 הם הצעה שלי, וצריך למדוד.</li>
+<li><b>ב-א׳</b> הטיוטה נשמרת במכשיר עד הרישום או הביטול. יומן ״היום״ מציג שורה אחת: ״פאד תאי עוף, מחכה לתשובה״.</li>
+<li><b>היום:</b> אין עצירה ואין הגבלת זמן. הכפתור רק כבוי וכתוב עליו ״רגע…״ או ״מנתחת…״ (<span dir="ltr">app.js:542-588, 624-677</span>).</li>
+</ul>
+
+<h3 id="ai3">AI 3. ההערכה והתיקון</h3>
+<div class="screens">
+<figure><figcaption><b>5. ההערכה הגיעה</b>הסכום למעלה, ומתחתיו על מה הוא מבוסס. כל כמות היא כפתור.</figcaption>
+<div class="ph"><div class="bar"><span>חזרה</span><b>פאד תאי עוף</b><span></span></div>
+<div class="sum"><span class="cap">הערכה של AI, למנה שלמה</span><b>בערך 63 גרם חלבון</b>בערך <bdi>1,030</bdi> קלוריות</div>
+<div style="font-weight:600">הכמויות נראות נכון?</div>
+<div class="row"><span>עוף<br><small>46 גרם חלבון · 250 קל׳<br>כתבת ״הרבה״, הכמות הנחה</small></span><span class="k">150 גרם</span></div>
+<div class="row"><span>שמן<br><small>0 גרם · 240 קל׳<br>הנחה, לא רואים בצילום</small></span><span class="k">2 כפות</span></div>
+<div class="row"><span>רוטב<br><small>1 גרם · 90 קל׳<br>הנחה</small></span><span class="k">3 כפות</span></div>
+<div class="row"><span>אטריות אורז<br><small>5 גרם · 270 קל׳<br>בצילום</small></span><span class="k">250 גרם</span></div>
+<div class="row"><span>ביצה<br><small>6 גרם · 70 קל׳<br>בצילום</small></span><span class="k">1</span></div>
+<div class="row"><span>בוטנים<br><small>5 גרם · 110 קל׳<br>בצילום</small></span><span class="k">20 גרם</span></div>
+<div class="row"><span>להוסיף מרכיב…</span></div>
+<div class="lk">לתקן במילים</div>
+<span class="lab">כמה מהמנה אכלת</span>
+<div class="chips"><span>רבע</span><span>חצי</span><span>¾</span><span class="on">הכול</span></div>
+<div class="btn pri">רישום להיום</div></div></figure>
+
+<figure><figcaption><b>5ב. תיקון של מרכיב</b>אותו פקד של מסך 3 בזרימה. התוצאה מתחלפת תוך כדי, גם למרכיב וגם למנה.</figcaption>
+<div class="ph"><div class="bar"><span>ביטול</span><b>עוף</b><span></span></div>
+<span class="lab">כמה היה</span><div class="f"><span>200</span><span>גרם</span></div>
+<div class="chips"><span>100</span><span>150</span><span class="on">200</span><span>250</span></div>
+<div class="cap" style="font-size:14px">ה-AI הניח 150 גרם</div>
+<div class="sum"><span class="cap">עוף</span><br>62 גרם חלבון · 330 קלוריות</div>
+<div class="sum"><span class="cap">המנה כולה</span><b>בערך 79 גרם חלבון</b>בערך <bdi>1,110</bdi> קלוריות</div>
+<div class="lk">לא היה עוף במנה</div>
+<div class="btn pri">עדכון</div></div></figure>
+
+<figure><figcaption><b>5ג. אחרי התיקון</b>השורה אומרת שהיא של המתאמן, ואפשר לחזור. חצי מהמנה מחושב מהסכום המתוקן.</figcaption>
+<div class="ph"><div class="bar"><span>חזרה</span><b>פאד תאי עוף</b><span></span></div>
+<div class="sum"><span class="cap">הערכה של AI עם תיקון שלך, למנה שלמה</span><b>בערך 79 גרם חלבון</b>בערך <bdi>1,110</bdi> קלוריות</div>
+<div class="row"><span>עוף<br><small>62 גרם חלבון · 330 קל׳<br>תיקנת. <u>לחזור ל-150</u></small></span><span class="k">200 גרם</span></div>
+<div class="row"><span>שמן<br><small>0 גרם · 240 קל׳<br>הנחה, לא רואים בצילום</small></span><span class="k">2 כפות</span></div>
+<div class="cap" style="text-align:center">ועוד ארבעה מרכיבים, כמו קודם</div>
+<div class="gap"></div>
+<span class="lab">כמה מהמנה אכלת</span>
+<div class="chips"><span>רבע</span><span class="on">חצי</span><span>¾</span><span>הכול</span></div>
+<div class="sum">בערך 40 גרם חלבון · 560 קלוריות</div>
+<div class="btn pri">רישום להיום</div></div></figure>
+
+<figure><figcaption><b>5ד. תשובה בלי מרכיבים, ב-א׳</b>הצ׳אט החזיר רק סכום. מראים מה נקרא, ומתקנים את המספר עצמו.</figcaption>
+<div class="ph"><div class="bar"><span>חזרה</span><b>פאד תאי עוף</b><span></span></div>
+<div class="cap" style="font-size:14px">זה מה שקראנו מהתשובה. בלי מרכיבים אפשר לתקן רק את הסכום.</div>
+<span class="lab">חלבון למנה שלמה, בגרמים</span><div class="f"><span>63</span></div>
+<span class="lab">קלוריות למנה שלמה. בתשובה כתוב <bdi>950–1,100</bdi></span>
+<div class="chips"><span><bdi>950</bdi></span><span><bdi>1,100</bdi></span><span>מספר אחר</span></div>
+<div class="lk">לראות את התשובה המלאה</div>
+<div class="gap"></div>
+<span class="lab">כמה מהמנה אכלת</span>
+<div class="chips"><span>רבע</span><span>חצי</span><span>¾</span><span class="on">הכול</span></div>
+<div class="btn pri" style="opacity:.45;margin-top:0">רישום להיום</div>
+<div class="cap" style="text-align:center;font-size:14px">נשאר לבחור כמה קלוריות</div></div></figure>
+</div>
+
+<h3>איך זה מתנהג</h3>
+<div class="scroll"><table>
+<tr><th>נושא</th><th>הכלל</th></tr>
+<tr><td>סדר השורות</td><td>מקור החלבון העיקרי, אחריו ההנחות, ואחריהן מה שנכתב או נראה.</td></tr>
+<tr><td>מאיפה הכמות</td><td>שלושה מצבים: ״כתבת״, ״בצילום״, ״הנחה״. ״כתבת״ מופיע לבד רק כשהמתאמן כתב כמות. כמות שנראית בצילום היא עדיין הערכה, ולכן כל הסכומים נשארים ״בערך״.</td></tr>
+<tr><td>מספרים</td><td>קלוריות מעוגלות ל-10, חלבון לגרם שלם. הסכום הוא חיבור של המספרים המעוגלים, כדי שמי שמחבר לבד יקבל אותו דבר.</td></tr>
+<tr><td>תיקון כמות</td><td>הקלוריות והחלבון של השורה משתנים ביחס ישר. מחושב במכשיר, מיד, בלי רשת ובלי עלות.</td></tr>
+<tr><td>הסרה והוספה</td><td>הסרה היא מיידית, עם ״ביטול״. הוספה מהמאגר. מרכיב שלא במאגר נכנס בלי מספרים, והסכום אומר ״לא כולל מרכיב אחד״, כמו במסך 7.</td></tr>
+<tr><td>״לתקן במילים״</td><td>לתיקון שקשה לעשות בשורות, למשל ״זה היה טופו״. זו בקשה חדשה ל-AI, עם אותה המתנה. שורות שהמתאמן תיקן נשארות כמו שהן. ״לחזור להערכה הקודמת״ נשאר עד הרישום. ב-א׳ זה עוד סיבוב בצ׳אט.</td></tr>
+<tr><td>המתאמן יודע את המספר</td><td>לחיצה על הסכום מאפשרת להקליד אותו, למשל מתפריט שמציג קלוריות. המספר מסומן ״המספר שלך״, והרשימה כבר לא משנה אותו.</td></tr>
+<tr><td>כמה מהמנה אכלת</td><td>מוכפל אחרי כל התיקונים. המאגר שומר מנה שלמה, והיומן שומר את החלק.</td></tr>
+<tr><td>אישור</td><td>״רישום להיום״ הוא האישור, בלי חלון נוסף. הטעות זולה וקל לבטל אותה.</td></tr>
+<tr><td>קורא מסך</td><td>כשההערכה מגיעה, הסכום מוקרא פעם אחת. כל כמות נקראת עם שם המרכיב ומקור הכמות. אחרי תיקון מוקרא הסכום החדש.</td></tr>
+</table></div>
+
+<h3 id="ai4">AI 4. כשאין הערכה</h3>
+<div class="screens">
+<figure><figcaption><b>6. דוגמה: אין רשת</b>כשהרשת היא הבעיה, הדרך שעובדת עכשיו היא הראשונה.</figcaption>
+<div class="ph"><div class="bar"><span>חזרה</span><b>פאד תאי עוף</b><span></span></div>
+<div class="aiz" style="min-height:80px"><b>אין חיבור לרשת</b><span>מה שכתבת והצילום נשארו כאן.</span></div>
+<div class="btn pri" style="margin-top:0">לבנות ממרכיבים</div>
+<div class="btn"><b>לרשום ולהשלים אחר כך</b><small>יופיע ביום בלי מספרים</small></div>
+<div class="btn">לנסות שוב</div></div></figure>
+<figure><figcaption><b>6. דוגמה: התשובה לא נקראה, ב-א׳</b>מראים מה חסר, ולא מנחשים.</figcaption>
+<div class="ph"><div class="bar"><span>חזרה</span><b>פאד תאי עוף</b><span></span></div>
+<div class="aiz" style="min-height:80px"><b>מצאנו קלוריות, אבל לא חלבון</b><span>אפשר להעתיק אותו מהתשובה.</span></div>
+<div class="row"><span>״…סך הכול 1,030 קלוריות. מנה עשירה בחלבון…״</span></div>
+<span class="lab">חלבון, בגרמים</span><div class="f"><span></span></div>
+<span class="lab">קלוריות</span><div class="f"><span><bdi>1,030</bdi></span></div>
+<div class="btn pri" style="margin-top:0;opacity:.45">המשך</div>
+<div class="btn">להדביק תשובה אחרת</div>
+<div class="btn"><b>לבנות ממרכיבים</b></div>
+<div class="btn"><b>לרשום ולהשלים אחר כך</b></div></div></figure>
+</div>
+<p>שלוש הדרכים להמשיך מהזרימה נשארות תמיד. מה שמשתנה הוא ההסבר, ומה בראש.</p>
+<div class="scroll"><table class="opt wide">
+<tr><th>מה קרה</th><th>איך האפליקציה יודעת</th><th>איפה</th><th>מה לומר</th><th>ראשון ברשימה</th></tr>
+<tr><td><b>אין רשת</b></td><td data-l="איך יודעים">ידוע מראש, או שהבקשה לא יצאה</td><td data-l="איפה">ב, ד</td><td data-l="מה לומר">אין חיבור לרשת</td><td data-l="ראשון">לבנות ממרכיבים</td></tr>
+<tr><td><b>לוקח יותר מדי</b></td><td data-l="איך יודעים">60 שניות, או <span dir="ltr">504</span></td><td data-l="איפה">ב, ד</td><td data-l="מה לומר">התשובה לא הגיעה בזמן</td><td data-l="ראשון">לנסות שוב</td></tr>
+<tr><td><b>עומס או תקלה</b></td><td data-l="איך יודעים"><span dir="ltr">500, 529</span></td><td data-l="איפה">ב, ד</td><td data-l="מה לומר">השירות עמוס כרגע. זה לא קשור למה שכתבת</td><td data-l="ראשון">לנסות שוב</td></tr>
+<tr><td><b>המפתח לא עובד</b></td><td data-l="איך יודעים"><span dir="ltr">401</span></td><td data-l="איפה">ד</td><td data-l="מה לומר">המפתח לא תקין או בוטל</td><td data-l="ראשון">לבדוק את המפתח. חוזרים לכאן אחר כך</td></tr>
+<tr><td><b>נגמר הקרדיט או הגיעו לתקרה</b></td><td data-l="איך יודעים"><span dir="ltr">402</span>, או <span dir="ltr">400</span> ו-<span dir="ltr">429</span> עם סיבה של תקרת הוצאה</td><td data-l="איפה">ד</td><td data-l="מה לומר">נגמר הקרדיט בחשבון Anthropic, או שהגעת לתקרה שלו</td><td data-l="ראשון">לבנות ממרכיבים. ״לנסות שוב״ לא יעזור עכשיו</td></tr>
+<tr><td><b>נגמרו ההערכות</b></td><td data-l="איך יודעים">השרת של Macro</td><td data-l="איפה">ב</td><td data-l="מה לומר">כמה היו, ומתי יתחדשו</td><td data-l="ראשון">לבנות ממרכיבים</td></tr>
+<tr><td><b>לא זיהה אוכל</b></td><td data-l="איך יודעים">רשימת מרכיבים ריקה</td><td data-l="איפה">א, ב, ד</td><td data-l="מה לומר">לא זיהינו מה המנה. עוזר לכתוב מה היה בה</td><td data-l="ראשון">לחזור לתיאור</td></tr>
+<tr><td><b>ה-AI לא ענה על הבקשה</b></td><td data-l="איך יודעים"><span dir="ltr">refusal</span></td><td data-l="איפה">ב, ד</td><td data-l="מה לומר">לא התקבלה הערכה למנה הזו</td><td data-l="ראשון">לבנות ממרכיבים</td></tr>
+<tr><td><b>התשובה נקטעה</b></td><td data-l="איך יודעים"><span dir="ltr">max_tokens</span></td><td data-l="איפה">ב, ד</td><td data-l="מה לומר">התשובה נקטעה באמצע</td><td data-l="ראשון">לנסות שוב</td></tr>
+<tr><td><b>ההדבקה לא נקראה</b></td><td data-l="איך יודעים">חסר מספר, או שיש כמה סכומים</td><td data-l="איפה">א</td><td data-l="מה לומר">מה נמצא ומה חסר, ליד התשובה עצמה</td><td data-l="ראשון">להשלים את השדה החסר</td></tr>
+</table></div>
+<ul>
+<li><b>הסיבות האלה נבלעות היום.</b> קרדיט שנגמר, עומס ורשת מקבלים את אותו ״לא הצלחתי להביא תשובה״, ו-<span dir="ltr">403</span> מוצג כמפתח לא תקין (<span dir="ltr">app.js:570-573, 659-662</span>).</li>
+<li><b>ה-README מבטיח מה שהקוד לא עושה.</b> כתוב שתיבת התיאור נעלמת בלי רשת (שורה 23), אבל הקוד בודק רק אם יש מפתח (<span dir="ltr">app.js:729-731</span>).</li>
+</ul>
+
+<h3 id="ai5">AI 5. אחרי השמירה</h3>
+<div class="screens">
+<figure><figcaption><b>8. ביומן</b>המילה ״הערכה״ בשורה, וסיכום אחד מתחת לטבעות.</figcaption>
+<div class="ph"><div class="bar"><span></span><b>היום</b><span></span></div>
+<div class="rings"><div><b>75</b>חלבון, מתוך 150</div><div><b>853</b>קלוריות, מתוך <bdi>1400</bdi></div></div>
+<div class="cap" style="text-align:center;font-size:14px">מתוכם בהערכה: 40 גרם חלבון, 560 קלוריות</div>
+<div class="row"><span>פודינג חלבון<br><small>15 גרם · 113 קל׳</small></span><span class="k">150 גרם</span></div>
+<div class="row"><span>קוטג׳ 5%<br><small>20 גרם · 180 קל׳</small></span><span class="k">180 גרם</span></div>
+<div class="row"><span>פאד תאי עוף<br><small><b>הערכה</b> · בערך 40 גרם · 560 קל׳</small></span><span class="k">חצי</span></div>
+<div class="toast"><span>נוסף: פאד תאי עוף</span><u>ביטול</u></div></div></figure>
+</div>
+<ul>
+<li><b>ההערכה נספרת ביום.</b> שורה אחת מתחת לטבעות אומרת כמה מהסכום היא הערכה. ביום בלי הערכות השורה לא מופיעה.</li>
+<li><b>לחיצה על השם</b> פותחת את מסך 5 עם אותם מרכיבים, גם מחר. לכן שומרים את הרשימה, ואת מה שה-AI הניח ומה שתוקן. הצילום לא נשמר.</li>
+<li><b>תיקון מאוחר</b> מעדכן את הרישום הזה ואת המנה השמורה לפעם הבאה. ימים אחרים לא משתנים, כמו שה-README כבר קובע (שורה 47).</li>
+<li><b>במאגר</b> אותה מילה מופיעה על האריח. רישום חוזר בלחיצה אחת מעביר את הסימון ליומן.</li>
+<li><b>הסימון יורד</b> רק כשמספרים אמיתיים מחליפים את ההערכה, מתווית או מתפריט. תיקון כמות לא מוריד אותו.</li>
+<li><b>ב-ג׳</b> השורה אומרת ״ממרכיבים״ במקום ״הערכה״, ונספרת בסיכום של ההערכות. גם שם הכמויות הן ניחוש.</li>
+<li><b>מנות מלפני השינוי</b> נשארות בלי סימון. אי אפשר לדעת אילו מהן היו הערכה.</li>
+</ul>
+
+<h3 id="ai6">AI 6. לצלם תווית במקום להקליד</h3>
+<p><b>ההמלצה שלי: לא בגרסה הראשונה.</b> מדובר בהקלדה של שני מספרים. עם צילום עדיין צריך לבדוק אותם, צריך רשת, וכל תווית עולה כסף. המסלול של התווית עובד היום לכולם בלי AI, וכדאי לשמור עליו כך.</p>
+<div class="screens">
+<figure><figcaption><b>2. אם מוסיפים בהמשך, רק ב-ב׳ וב-ד׳</b>הצילום ממלא את השדות, והם נשארים פתוחים לעריכה ליד הצילום.</figcaption>
+<div class="ph"><div class="bar"><span>ביטול</span><b>פודינג חלבון</b><span></span></div>
+<div class="aiz" style="min-height:90px;justify-content:center;text-align:center">צילום התווית, מוגדל לשורות שנקראו</div>
+<div style="font-weight:600">אותם מספרים כמו על האריזה?</div>
+<span class="lab">הערכים בתווית הם</span>
+<div class="chips"><span class="on">ל-100 גרם</span><span>ל-100 מ״ל</span><span>ליחידה</span></div>
+<span class="lab">קלוריות</span><div class="f"><span>75</span></div>
+<span class="lab">חלבון, בגרמים</span><div class="f"><span>10</span></div>
+<div class="btn pri">המשך</div></div></figure>
+</div>
+<ul>
+<li><b>שדה שלא נקרא נשאר ריק.</b> ה-AI לא משלים מספר מהידע שלו על המוצר.</li>
+<li><b>הטעות המסוכנת היא העמודה.</b> ערך ליחידה שנקרא כערך ל-100 גרם מכפיל הכול. לכן הבחירה ״ל-100 גרם״ נמצאת מעל המספרים, ובדיקות הסבירות של מסך 2 פועלות גם כאן.</li>
+<li><b>אחרי ״המשך״</b> המספרים נחשבים מספרי תווית, בלי הסימון ״הערכה״.</li>
+</ul>
+
+<h2>נתונים ואמון</h2>
+<div class="scroll"><table class="opt wide">
+<tr><th></th><th>מה יוצא מהמכשיר</th><th>לאן</th><th>מה קורה לזה שם</th></tr>
+<tr><td><b>א</b></td><td data-l="מה יוצא">השאלה עם התיאור, וצילום מקורי אם צורף</td><td data-l="לאן">Claude או Gemini, בחשבון שלו</td><td data-l="מה קורה">לפי ההגדרות שלו שם <a href="#src">[4] [5]</a></td></tr>
+<tr><td><b>ב</b></td><td data-l="מה יוצא">תיאור, וצילום מוקטן</td><td data-l="לאן">השרת של Macro, ומשם Anthropic</td><td data-l="מה קורה">השרת לא צריך לשמור תיאור או צילום. ב-Anthropic כמו ב-ד׳</td></tr>
+<tr><td><b>ג</b></td><td data-l="מה יוצא">כלום</td><td data-l="לאן">אין</td><td data-l="מה קורה">אין</td></tr>
+<tr><td><b>ד</b></td><td data-l="מה יוצא">תיאור, וצילום מוקטן</td><td data-l="לאן">ישר ל-Anthropic</td><td data-l="מה קורה">כברירת מחדל לא משמש לאימון, ונמחק תוך 30 יום, עם חריגים <a href="#src">[6]</a></td></tr>
+</table></div>
+<ul>
+<li><b>רק מה שצריך להערכה נשלח.</b> היומן והיעדים לא נכנסים לשאלה.</li>
+<li><b>תשובה היא חומר, לא הוראה.</b> מתשובה מודבקת או מטקסט שמופיע בצילום לוקחים רק שמות, כמויות ומספרים. שום דבר לא נרשם בלי לחיצה.</li>
+<li><b>בלי שיפוט.</b> ההערכה לא אומרת אם המנה טובה או רעה, ולא מציעה מה לאכול.</li>
+</ul>
+
+<h2>מלאי ודירוג</h2>
+<div class="scroll"><table class="wide">
+<tr><th>רגע</th><th>מה מתחיל אותו</th><th>מחיר של טעות</th><th>קל לבדוק?</th><th>איך מבטלים היום</th></tr>
+<tr><td>הערכת מנה (AI 1 עד 4)</td><td>לחיצה של המתאמן</td><td>נמוך במנה אחת. מצטבר, כי הטעות בחלבון נוטה לכיוון אחד</td><td>את הסכום קשה, את הכמויות קל</td><td>לא נשמר כלום לפני שמירה (<span dir="ltr">app.js:590, 688</span>)</td></tr>
+<tr><td>רישום ההערכה (AI 5)</td><td>לחיצה של המתאמן</td><td>נמוך</td><td>כן, כשהרשימה נשמרת</td><td>״ביטול״ ל-3.2 שניות, או ✕ (<span dir="ltr">app.js:319-363</span>). הביטול לא מסיר את המנה מהמאגר</td></tr>
+<tr><td>תיקון מאוחר (AI 5)</td><td>לחיצה של המתאמן</td><td>נמוך</td><td>כן</td><td>אין היום. ״ביטול״ מכיר רק הוספה ומחיקה (<span dir="ltr">app.js:346</span>)</td></tr>
+<tr><td>קריאת תווית (AI 6)</td><td>לחיצה של המתאמן</td><td>בינוני: המספר נשמר כמדויק וחוזר בכל רישום</td><td>כן, מול האריזה</td><td>עריכה במאגר</td></tr>
+</table></div>
+<p>ה-AI לא רושם, לא מוחק ולא שולח שום דבר בעצמו באף אחד מהרגעים.</p>
+
+<h2>מה ה-AI צריך להחזיר</h2>
+<p>לכל מרכיב: שם, כמות כמספר, יחידה, קלוריות, חלבון, ומקור הכמות. היום זה חסר בשני מקומות: תיאור במילים מחזיר רק סכום (<span dir="ltr">app.js:462</span>), ובצילום הכמות היא טקסט חופשי שאי אפשר לחשב ממנו (<span dir="ltr">app.js:508</span>). ב-א׳ השאלה המועתקת מבקשת אותם שדות, שורה לכל מרכיב, ואז הסכום.</p>
+
+<h2 id="ux">בקשות ל-UX designer</h2>
+<ol>
+<li><b>לאחד את מסכים 5 ו-7.</b> זו אותה רשימה: פעם ה-AI ממלא אותה ופעם המתאמן.</li>
+<li><b>באפשרות א׳:</b> להוריד את שדה הצילום ממסך 4, ולהוסיף את מסך ״מחכים לתשובה״.</li>
+<li><b>טיוטה במכשיר:</b> מסך 4 נשמר גם כשהאפליקציה נסגרת. ב-א׳ נוספת ליומן שורה ״מחכה לתשובה״.</li>
+<li><b>״ביטול״ אחרי רישום של מנה חדשה</b> מסיר אותה גם מהמאגר.</li>
+<li><b>מסך 7 שואל על שמן ורוטב,</b> בכל האפשרויות.</li>
+</ol>
+
+<h2>מילים שצריך מה-UX writer</h2>
+<p>מה שכתוב בסקיצות הוא ממלא מקום. הפנייה ניטרלית, כי הקהל הוא מתאמנים ומתאמנות.</p>
+<div class="scroll"><table>
+<tr><th>איפה</th><th>מה המשפט חייב לשאת</th></tr>
+<tr><td>AI 1, עזרה</td><td>שני הדברים שהכי משפרים: כמות מקור החלבון, ושמן</td></tr>
+<tr><td>AI 1, צילום</td><td>לאן הוא נשלח ומה לא נשמר. נוסח נפרד ל-א׳, ל-ב׳ ול-ד׳</td></tr>
+<tr><td>AI 1, הכפתור</td><td>שזה AI. ב-א׳, שהלחיצה מעתיקה</td></tr>
+<tr><td>AI 2</td><td>מה קורה עכשיו, ״יותר מהרגיל״, ״לעצור״</td></tr>
+<tr><td>AI 3, כותרת הסכום</td><td>שזו הערכה, של AI, ולמנה שלמה. נוסח נוסף אחרי תיקון</td></tr>
+<tr><td>AI 3, מקור הכמות</td><td>שלוש מילים קצרות: כתבת, בצילום, הנחה</td></tr>
+<tr><td>AI 3, חזרה</td><td>לאיזה מספר חוזרים</td></tr>
+<tr><td>AI 4</td><td>עשר הסיבות שבטבלה: מה קרה, ומה הצעד הבא. בלי האשמה ובלי קודי שגיאה</td></tr>
+<tr><td>AI 5</td><td>מילה אחת לשורה, ומשפט אחד לסיכום היומי</td></tr>
+</table></div>
+
+<h2>שאלה לשרית</h2>
+<p>הערכה נספרת ביום כמו מספר מתווית, עם שורה שאומרת כמה מהסכום הוא הערכה. זה נכון בעינייך, או שהסימון על המנה מספיק?</p>
+
+<h2 id="src">על מה זה נשען</h2>
+<ol>
+<li><a href="https://arxiv.org/pdf/2610.26538">Small Average Error, Wide Individual Error</a>: שמונה מודלים, 802 ארוחות מצולמות בתנאי מחקר. לא כולל את Opus 5 ואת Sonnet 5.6 שבזרימה, ולא תיאור במילים. הכותבים מזהירים שמטבח אחר יכול לתת תוצאה אחרת. קריאת הנתונים נעשתה דרך כלי שמסכם את המאמר.</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12655113/">ChatGPT-5, 195 מנות בארבע רמות של מידע</a>. הכמויות שם היו ידועות, וזיכרון של מתאמן פחות מדויק. גם כאן קראתי דרך כלי מסכם.</li>
+<li><a href="https://platform.claude.com/docs/en/api/errors">סוגי השגיאות של Anthropic</a>.</li>
+<li><a href="https://support.google.com/gemini/answer/13594961">מרכז הפרטיות של Gemini</a>.</li>
+<li><a href="https://privacy.claude.com/en/articles/10023548-privacy-choices-for-claude-ai">הפרטיות ב-Claude לצרכנים</a>.</li>
+<li>ה-API של Anthropic: <a href="https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training">אימון</a>, <a href="https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data">שמירה</a>.</li>
+</ol>
+<h3>כללים מהמדף של הסטודיו</h3>
+<div class="scroll"><table>
+<tr><th>כלל</th><th>איפה כאן</th><th>מקור במדף</th></tr>
+<tr><td>לומר מראש מה אפשר ואיך מקבלים תוצאה טובה</td><td>AI 1</td><td><span dir="ltr">expectations-and-onboarding</span>: <span dir="ltr">P1, M2, A1, A2, S0, S2</span></td></tr>
+<tr><td>לומר לאן הנתונים הולכים</td><td>AI 1, נתונים</td><td><span dir="ltr">privacy-data-and-memory</span>: <span dir="ltr">S7, A1</span></td></tr>
+<tr><td>מצב במילים מדויקות, ועצירה במקום קבוע</td><td>AI 2</td><td><span dir="ltr">waiting-and-streaming</span>: <span dir="ltr">A1, A3, S8</span></td></tr>
+<tr><td>בלי דירוג ביטחון שלא נבדק</td><td>AI 3</td><td><span dir="ltr">explanation-confidence-and-sources</span>: <span dir="ltr">A2</span>, וכלל קבוע של שרית</td></tr>
+<tr><td>עריכה, ביטול וניסיון נוסף ליד התוצאה</td><td>AI 3, AI 5</td><td><span dir="ltr">control-and-correction</span>: <span dir="ltr">M2, A1, A2, P6, S8</span></td></tr>
+<tr><td>תיקון מונחה עדיף על חופשי (מקור יחיד)</td><td>שורות לפני ״לתקן במילים״</td><td><span dir="ltr">control-and-correction</span>: <span dir="ltr">A2</span></td></tr>
+<tr><td>מה קרה, הצעד הבא, ודרך בלי AI</td><td>AI 4</td><td><span dir="ltr">errors-and-recovery</span>: <span dir="ltr">A1, P2, P5</span></td></tr>
+<tr><td>לסמן תוכן של AI</td><td>AI 3, AI 5</td><td><span dir="ltr">disclosure-and-fairness</span>: <span dir="ltr">A1, S5, P1</span></td></tr>
+<tr><td>להתייחס למה שנקרא כלא מהימן (מקור יחיד)</td><td>הדבקה, צילום</td><td><span dir="ltr">agents-and-actions</span>: <span dir="ltr">S11</span></td></tr>
+</table></div>
+<p><b>הצעות שלי, שאין להן מקור במדף:</b> סדר השורות, העיגול, שלוש המילים למקור הכמות, 15 ו-60 השניות, והסיכום מתחת לטבעות.</p>
+<p><b>מעבר מול 18 ההנחיות של Microsoft, מה נשאר חסר:</b> לומר כמה פעמים ההערכה טועה (2), כי לא נבדק על Macro. ללמוד מתיקונים קודמים (13), למשל מתאמן שתמיד מגדיל את העוף: בחוץ בכוונה. לספר למי שכבר משתמש שהתכונה השתנתה (18): צריך הודעה חד-פעמית, ועוד לא תוכננה.</p>
+<p><b>לא בדקתי:</b> בקשה אמיתית ל-AI, כי אין לי מפתח. מנות ישראליות. איך Claude ו-Gemini עונים לשאלה המועתקת. שיתוף צילום ישירות לאפליקציית צ׳אט, שאולי יפתור את הצילום ב-א׳. התנהגות באייפון.</p>
+</main></body></html>
