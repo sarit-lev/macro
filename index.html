@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
 
@@ -42,11 +42,15 @@
 
   <h1 class="largetitle" id="dateLabel">היום</h1>
 
+  <!-- estimates that arrived or failed, and a dish left in the middle -->
+  <div id="notices"></div>
+
   <section class="summary" aria-label="סיכום יומי">
     <div class="ring ring--protein" id="ringProtein">
       <svg viewBox="0 0 120 120" class="ring__svg" aria-hidden="true">
         <circle class="ring__track" cx="60" cy="60" r="52"/>
-        <circle class="ring__fill" id="ringProteinFill" cx="60" cy="60" r="52"/>
+        <circle class="ring__fill" cx="60" cy="60" r="52"/>
+        <path class="ring__est"/>
       </svg>
       <div class="ring__center">
         <div class="ring__val" id="proteinVal">0</div>
@@ -57,7 +61,8 @@
     <div class="ring ring--kcal" id="ringKcal">
       <svg viewBox="0 0 120 120" class="ring__svg" aria-hidden="true">
         <circle class="ring__track" cx="60" cy="60" r="52"/>
-        <circle class="ring__fill" id="ringKcalFill" cx="60" cy="60" r="52"/>
+        <circle class="ring__fill" cx="60" cy="60" r="52"/>
+        <path class="ring__est"/>
       </svg>
       <div class="ring__center">
         <div class="ring__val" id="kcalVal">0</div>
@@ -67,6 +72,7 @@
     </div>
   </section>
 
+  <p class="estline" id="estline"></p>
   <p class="remaining" id="remaining"></p>
 
   <section class="section" id="entriesWrap">
@@ -75,7 +81,7 @@
       <span class="section__count" id="entriesCount"></span>
     </div>
     <div class="list" id="entries"></div>
-    <p class="empty" id="entriesEmpty" data-i18n="entries_empty">עוד לא נרשם כלום. הקישי על מנה כדי להוסיף.</p>
+    <p class="empty" id="entriesEmpty" data-i18n="entries_empty">עוד לא נרשם כלום. נגיעה במנה מוסיפה אותה.</p>
   </section>
 
   <section class="section">
@@ -84,12 +90,13 @@
       <button class="textbtn" id="btnEdit" data-i18n="edit">עריכה</button>
     </div>
     <div class="tiles" id="tiles"></div>
+    <button class="textbtn textbtn--mid" id="otherDish" data-i18n="other_dish" hidden>זו מנה אחרת? לצלם או לתאר</button>
   </section>
 
 </main>
 
 <!-- Control layer, bottom: search and the one primary action, in reach of the thumb -->
-<div class="dock">
+<div class="dock" id="dock">
   <div class="dock__edge" aria-hidden="true"></div>
   <div class="dock__bar">
     <div class="glass search" id="searchBox">
@@ -111,6 +118,7 @@
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<p class="sr-only" id="live" role="status" aria-live="polite"></p>
 
 <!-- Add / Edit food sheet -->
 <div class="scrim" id="scrim" hidden></div>
@@ -122,20 +130,8 @@
     <button class="textbtn textbtn--strong" id="btnSaveFood" data-i18n="save">שמירה</button>
   </div>
   <div class="sheet__body">
-    <div class="card ask" id="askField" hidden>
-      <span class="ask__hint" data-i18n="ask_hint">תארי מנה במילים שלך ואמלא את השדות</span>
-      <div class="ask__row">
-        <input id="askBox" type="text" enterkeyhint="send" data-ph="ask_ph" placeholder="קערת קוטג׳ 5% עם מלפפון וקרקר" autocomplete="off">
-        <button class="btn btn--primary ask__go" id="btnAsk" data-i18n="ask_btn">שאלי</button>
-      </div>
-      <button class="btn btn--secondary ask__photo" id="btnPhoto" data-i18n="photo_btn">📷 צילום מנה</button>
-      <input id="dishPhoto" type="file" accept="image/*" hidden>
-      <p class="asknote" id="askNote" hidden></p>
-      <div class="dish" id="dishResult" hidden></div>
-    </div>
-
     <label class="fld">
-      <span class="fld__label" data-i18n="paste_hint">הדביקי תשובה מ‑Gemini / Claude (kcal + protein) למילוי אוטומטי</span>
+      <span class="fld__label" data-i18n="paste_hint">הדבקת תשובה עם קלוריות וחלבון, למילוי אוטומטי</span>
       <textarea id="pasteBox" rows="2" data-ph="paste_ph" placeholder="למשל: 240 קלוריות, 32 גרם חלבון…"></textarea>
     </label>
 
@@ -145,11 +141,11 @@
     </div>
     <div class="grid2">
       <label class="fld"><span class="fld__label" data-i18n="lbl_kcal">קלוריות</span><input id="fKcal" type="number" inputmode="numeric" dir="ltr"></label>
-      <label class="fld"><span class="fld__label" data-i18n="lbl_protein">חלבון (g)</span><input id="fProtein" type="number" inputmode="decimal" dir="ltr"></label>
+      <label class="fld"><span class="fld__label" data-i18n="lbl_protein">חלבון (גרם)</span><input id="fProtein" type="number" inputmode="decimal" dir="ltr"></label>
     </div>
     <div class="grid2">
-      <label class="fld"><span class="fld__label" data-i18n="lbl_carbs">פחמימות (g)</span><input id="fCarbs" type="number" inputmode="decimal" dir="ltr"></label>
-      <label class="fld"><span class="fld__label" data-i18n="lbl_fat">שומן (g)</span><input id="fFat" type="number" inputmode="decimal" dir="ltr"></label>
+      <label class="fld"><span class="fld__label" data-i18n="lbl_carbs">פחמימות (גרם)</span><input id="fCarbs" type="number" inputmode="decimal" dir="ltr"></label>
+      <label class="fld"><span class="fld__label" data-i18n="lbl_fat">שומן (גרם)</span><input id="fFat" type="number" inputmode="decimal" dir="ltr"></label>
     </div>
     <div class="grid2">
       <label class="fld"><span class="fld__label" data-i18n="lbl_serving">מנה / כמות</span><input id="fServing" type="text" data-ph="serving_ph" placeholder="1 גביע 170g"></label>
@@ -177,6 +173,20 @@
   </div>
 </div>
 
+<!-- Food that is not in the database, and amounts. flow.js draws every screen of it -->
+<div class="sheet" id="sheetFlow" hidden role="dialog" aria-modal="true" aria-labelledby="flowTitle">
+  <div class="sheet__grab" aria-hidden="true"></div>
+  <div class="sheet__bar">
+    <button class="textbtn" id="flowLeft" data-a="cancel">ביטול</button>
+    <h2 id="flowTitle" tabindex="-1"></h2>
+    <span></span>
+  </div>
+  <div class="sheet__body"></div>
+  <div class="sheet__foot" hidden></div>
+  <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+  <input id="gallery" type="file" accept="image/*" hidden>
+</div>
+
 <!-- Settings sheet -->
 <div class="sheet" id="sheetSettings" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="sheet__grab" aria-hidden="true"></div>
@@ -188,16 +198,21 @@
   <div class="sheet__body">
     <div class="grid2">
       <label class="fld"><span class="fld__label" data-i18n="lbl_target_kcal">יעד קלוריות</span><input id="sKcal" type="number" inputmode="numeric" dir="ltr"></label>
-      <label class="fld"><span class="fld__label" data-i18n="lbl_target_protein">יעד חלבון (g)</span><input id="sProtein" type="number" inputmode="numeric" dir="ltr"></label>
+      <label class="fld"><span class="fld__label" data-i18n="lbl_target_protein">יעד חלבון (גרם)</span><input id="sProtein" type="number" inputmode="numeric" dir="ltr"></label>
     </div>
     <label class="fld"><span class="fld__label" data-i18n="lbl_lang">שפת ממשק</span>
       <select id="sLang"><option value="he">עברית</option><option value="en">English</option></select>
     </label>
 
-    <h3 class="sec" data-i18n="sec_ai">התייעצות על מנות</h3>
-    <label class="fld"><span class="fld__label" data-i18n="lbl_api_key">מפתח Anthropic API</span>
-      <input id="sApiKey" type="password" dir="ltr" autocomplete="off" spellcheck="false" data-ph="api_key_ph" placeholder="sk-ant-…">
+    <h3 class="sec" data-i18n="sec_ai">הערכות AI</h3>
+    <label class="fld"><span class="fld__label" data-i18n="lbl_api_key">מפתח Gemini API</span>
+      <input id="sApiKey" type="password" dir="ltr" autocomplete="off" spellcheck="false" aria-describedby="keyHint">
     </label>
+    <div class="keyhint" id="keyHint"></div>
+    <div class="card row" id="oldKeyRow" hidden>
+      <span data-i18n="old_key">מפתח Anthropic ישן שמור בטלפון, וכבר לא בשימוש</span>
+      <button class="textbtn" id="btnOldKey" data-i18n="old_key_del">למחוק</button>
+    </div>
     <label class="fld"><span class="fld__label" data-i18n="lbl_model">מודל</span>
       <input id="sModel" type="text" dir="ltr" autocomplete="off" spellcheck="false">
     </label>
@@ -220,6 +235,8 @@
   </div>
 </div>
 
-<script src="app.js"></script>
+<script src="app.js?v=9"></script>
+<script src="estimate.js?v=9"></script>
+<script src="flow.js?v=9"></script>
 </body>
 </html>

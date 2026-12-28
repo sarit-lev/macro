@@ -1,0 +1,16 @@
+[
+{"id":"basic-rice-noodles","name_he":"אטריות אורז מבושלות","name_en":"Rice noodles, cooked","kcal":108,"protein_g":1.8,"carbs_g":24,"fat_g":0.2,"serving_label":"100g","kind":"atomic","components":[],"category":"carb","favorite":false},
+{"id":"basic-pasta","name_he":"פסטה מבושלת","name_en":"Pasta, cooked","kcal":196,"protein_g":7.2,"carbs_g":38,"fat_g":1.2,"serving_label":"1 כוס","kind":"atomic","components":[],"category":"carb","favorite":false},
+{"id":"basic-canola-oil","name_he":"שמן קנולה","name_en":"Canola oil","kcal":124,"protein_g":0,"carbs_g":0,"fat_g":14,"serving_label":"1 כף","kind":"atomic","components":[],"category":"fat","favorite":false},
+{"id":"basic-butter","name_he":"חמאה","name_en":"Butter","kcal":102,"protein_g":0.1,"carbs_g":0,"fat_g":11.5,"serving_label":"1 כף","kind":"atomic","components":[],"category":"fat","favorite":false},
+{"id":"basic-soy-sauce","name_he":"רוטב סויה","name_en":"Soy sauce","kcal":8.5,"protein_g":1.3,"serving_label":"1 כף","kind":"atomic","components":[],"category":"snack","favorite":false},
+{"id":"basic-teriyaki","name_he":"רוטב טריאקי","name_en":"Teriyaki sauce","kcal":14,"protein_g":1,"carbs_g":2.5,"fat_g":0,"serving_label":"1 כף","kind":"atomic","components":[],"category":"snack","favorite":false},
+{"id":"basic-tomato-sauce","name_he":"רוטב עגבניות לפסטה","name_en":"Tomato pasta sauce","kcal":50,"protein_g":1.4,"carbs_g":7.4,"fat_g":1.6,"serving_label":"100g","kind":"atomic","components":[],"category":"veg","favorite":false},
+{"id":"basic-mayonnaise","name_he":"מיונז","name_en":"Mayonnaise","kcal":94,"protein_g":0.1,"serving_label":"1 כף","kind":"atomic","components":[],"category":"fat","favorite":false},
+{"id":"basic-coconut-milk","name_he":"חלב קוקוס","name_en":"Coconut milk, canned","kcal":197,"protein_g":2,"carbs_g":2.8,"fat_g":21.3,"serving_label":"100g","kind":"atomic","components":[],"category":"fat","favorite":false},
+{"id":"basic-peanuts","name_he":"בוטנים קלויים","name_en":"Peanuts, dry roasted","kcal":587,"protein_g":24.4,"carbs_g":21.3,"fat_g":49.7,"serving_label":"100g","kind":"atomic","components":[],"category":"fat","favorite":false},
+{"id":"basic-chicken-thigh","name_he":"פרגית צלויה","name_en":"Chicken thigh, roasted","kcal":179,"protein_g":24.8,"carbs_g":0,"fat_g":8.2,"serving_label":"100g","kind":"atomic","components":[],"category":"protein","favorite":false},
+{"id":"basic-ground-beef","name_he":"בשר בקר טחון, מבושל","name_en":"Ground beef, cooked","kcal":250,"protein_g":25.9,"carbs_g":0,"fat_g":15.4,"serving_label":"100g","kind":"atomic","components":[],"category":"protein","favorite":false},
+{"id":"basic-french-fries","name_he":"צ׳יפס","name_en":"French fries","kcal":312,"protein_g":3.4,"carbs_g":41.4,"fat_g":14.7,"serving_label":"100g","kind":"atomic","components":[],"category":"carb","favorite":false},
+{"id":"basic-yellow-cheese","name_he":"גבינה צהובה","name_en":"Yellow cheese (gouda)","kcal":356,"protein_g":25,"carbs_g":2.2,"fat_g":27,"serving_label":"100g","kind":"atomic","components":[],"category":"dairy","favorite":false}
+]

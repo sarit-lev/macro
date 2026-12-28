@@ -1,11 +1,15 @@
-/* Macro service worker — offline app shell. Bump CACHE to ship an update. */
-const CACHE = 'macro-v8';
+/* Macro service worker — offline app shell. To ship an update, bump CACHE and the ?v= here and in
+   index.html together: the old worker answers from its cache, and a new address is what it doesn't have. */
+const CACHE = 'macro-v9';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
+  './styles.css?v=9',
+  './app.js?v=9',
+  './estimate.js?v=9',
+  './flow.js?v=9',
   './data/seed-foods.json',
+  './data/basics.json',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -13,7 +17,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, {cache:'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -30,7 +34,7 @@ self.addEventListener('fetch', e => {
   // Navigations: network-first so a fresh index.html loads online; cache fallback offline.
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req).then(res => { caches.open(CACHE).then(c => c.put('./index.html', res.clone())); return res; })
+      fetch(req).then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', copy)); } return res; })
         .catch(() => caches.match('./index.html'))
     );
     return;

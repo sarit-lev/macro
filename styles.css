@@ -20,7 +20,7 @@
   --separator:rgb(60 60 67 / .18);
   --fill:rgb(120 120 128 / .12);      /* secondary buttons, stepper */
   --fill-press:rgb(120 120 128 / .22);
-  --accent:var(--blue);
+  --accent:#1E6EF4;                   /* white text on it is 4.6:1; --blue is 3.5:1 */
   --accent-text:#005EC0;              /* blue text: 4.5:1 on white and on gray fills */
   --warn-text:#C55300;                /* orange, high-contrast variant, for text */
   --danger-text:#E9152D;
@@ -78,7 +78,7 @@
     --blue:#5CB8FF; --green:#4AD968; --indigo:#A7AAFF; --orange:#FFA056; --red:#FF6165;
     --label-2:rgb(235 235 245 / .85); --label-3:rgb(235 235 245 / .6);
     --separator:rgb(235 235 245 / .4);
-    --accent-text:#5CB8FF;
+    --accent:#5CB8FF; --accent-text:#5CB8FF;
   }
   .glass--tint,.btn--primary{color:#000}
 }
@@ -184,8 +184,7 @@ button:disabled{cursor:default}
 .tile:active{transform:scale(.97);background:var(--surface-press)}
 .tile__name{font-size:1.7rem;line-height:2.2rem;font-weight:600;padding-inline-end:18px;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tile__macros{display:flex;align-items:baseline;gap:8px;font-size:1.5rem;direction:ltr;justify-content:flex-end;font-variant-numeric:tabular-nums}
-[dir=ltr] .tile__macros{justify-content:flex-start}
+.tile__macros{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px;font-size:1.3rem;line-height:1.8rem;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tile__p{font-weight:600}
 .tile__k{color:var(--label-2)}
 .tile__sub{font-size:1.3rem;color:var(--label-2);direction:ltr;text-align:start}
@@ -197,25 +196,25 @@ button:disabled{cursor:default}
 .is-editing .tile::after{content:"";position:absolute;top:10px;inset-inline-end:10px;width:24px;height:24px;border-radius:50%;
   background:var(--fill) center/14px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3C/svg%3E")}
 .is-editing .tile__mark{display:none}
-.tiles__empty{grid-column:1/-1;text-align:center;color:var(--label-2);padding:28px 16px;font-size:1.5rem;
-  display:flex;flex-direction:column;align-items:center;gap:12px}
 
 /* log list: one inset grouped container, hairline separators */
 .list{background:var(--surface);border-radius:var(--r-card);overflow:hidden}
 .list:empty{display:none}
-.entry{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;min-height:60px;position:relative}
+.entry{display:flex;align-items:center;gap:8px;padding:10px 12px 10px 16px;min-height:60px;position:relative}
 [dir=rtl] .entry{padding:10px 16px 10px 12px}
 .entry+.entry::before{content:"";position:absolute;top:0;inset-inline-start:16px;inset-inline-end:0;height:.5px;background:var(--separator)}
-.entry__main{flex:1;min-width:0}
-.entry__name{font-size:1.7rem;line-height:2.2rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.entry__meta{font-size:1.3rem;line-height:1.8rem;color:var(--label-2);direction:ltr;text-align:start;font-variant-numeric:tabular-nums}
-[dir=rtl] .entry__meta{text-align:end}
+.entry__main{flex:1;min-width:0;text-align:start}
+button.entry__main{align-self:stretch;border-radius:10px}
+button.entry__main:active{opacity:.45}
+.entry__name,.entry__meta{display:block}
+.entry__name{font-size:1.7rem;line-height:2.2rem;overflow-wrap:anywhere}
+.entry__meta{font-size:1.3rem;line-height:1.8rem;color:var(--label-2);font-variant-numeric:tabular-nums}
 .entry__qty{display:flex;align-items:center;background:var(--fill);border-radius:999px;height:34px}
 .qbtn{position:relative;width:40px;height:34px;display:grid;place-items:center;font-size:2rem;line-height:1;border-radius:999px;transition:background 100ms}
 .qbtn::after{content:"";position:absolute;inset:-5px 0}   /* 44px tall hit region */
 .qbtn:active{background:var(--fill-press)}
-.entry__q{min-width:2ch;text-align:center;font-weight:600;direction:ltr;font-variant-numeric:tabular-nums}
-.entry__x{width:44px;height:44px;display:grid;place-items:center;color:var(--label-3);font-size:1.6rem;border-radius:999px;margin-inline-end:-6px}
+.entry__q{position:relative;min-width:2.4ch;height:34px;text-align:center;font-weight:600;direction:ltr;font-variant-numeric:tabular-nums}
+.entry__x{width:44px;height:44px;display:grid;place-items:center;color:var(--label-2);font-size:1.6rem;border-radius:999px;margin-inline-end:-6px}
 .entry__x:active{background:var(--fill);color:var(--danger-text)}
 .empty{margin:0;padding:22px 16px;text-align:center;color:var(--label-2);font-size:1.5rem;line-height:2rem;
   background:var(--surface);border-radius:var(--r-card)}
@@ -229,7 +228,7 @@ button:disabled{cursor:default}
 .dock__bar{position:relative;max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center;
   padding:8px var(--gutter) calc(12px + env(safe-area-inset-bottom))}
 .dock__bar>*{pointer-events:auto}
-.search{flex:1;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;color:var(--label-2);cursor:text}
+.search{flex:1;min-width:0;height:48px;display:flex;align-items:center;gap:8px;padding:0 16px;color:var(--label-2);cursor:text}
 .search input{flex:1;min-width:0;border:0;background:none;outline:none;font-size:1.7rem;color:var(--label);height:100%}
 .search input::placeholder{color:var(--label-2)}
 .search:focus-within{box-shadow:inset 0 1px 0 var(--glass-rim), 0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent), var(--glass-shadow)}
@@ -242,7 +241,10 @@ button:disabled{cursor:default}
   -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
   box-shadow:0 10px 30px rgb(0 0 0 / .25);opacity:0;pointer-events:none;
   transition:transform 260ms cubic-bezier(.2,.9,.3,1),opacity 200ms;width:max-content;max-width:calc(100vw - 32px)}
-.toast>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toast>span,.toast__two>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* the amount moves to a second line before the name is cut */
+.toast>.toast__two{display:flex;flex-wrap:wrap;column-gap:4px;line-height:2rem}
+.toast__two>span{max-width:100%}
 [dir=rtl] .toast{padding:8px 18px 8px 8px}
 .toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .toast:not(:has(button)){padding-inline:18px}
@@ -272,7 +274,7 @@ button:disabled{cursor:default}
 /* fields: label above, filled field, no outline until focus */
 .fld{display:flex;flex-direction:column;gap:6px;min-width:0}
 .fld__label{font-size:1.3rem;line-height:1.8rem;color:var(--label-2);padding-inline:4px}
-.fld input,.fld select,.fld textarea,.ask__row input{
+.fld input,.fld select,.fld textarea{
   width:100%;background:var(--surface);border:0;border-radius:var(--r-field);
   padding:12px 14px;min-height:44px;font-size:1.7rem;outline:none;
   box-shadow:0 0 0 0 transparent;transition:box-shadow 120ms}
@@ -280,9 +282,9 @@ button:disabled{cursor:default}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238E8E93' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E");
   background-repeat:no-repeat;background-size:16px;background-position:left 12px center;padding-inline-end:36px}
 [dir=ltr] .fld select{background-position:right 12px center}
-.fld input:focus,.fld select:focus,.fld textarea:focus,.ask__row input:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
+.fld input:focus,.fld select:focus,.fld textarea:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 45%,transparent)}
 .fld textarea{resize:vertical;line-height:1.35}
-.fld input::placeholder,.fld textarea::placeholder,.ask__row input::placeholder{color:var(--label-3)}
+.fld input::placeholder,.fld textarea::placeholder{color:var(--label-3)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 /* list row with a switch */
@@ -310,28 +312,6 @@ button:disabled{cursor:default}
 
 /* settings section heading */
 .sec{margin:12px 4px -6px;font-size:1.3rem;font-weight:400;color:var(--label-2)}
-
-/* ask about a dish */
-.ask{display:flex;flex-direction:column;gap:10px}
-.ask__hint{font-size:1.5rem;line-height:2rem;color:var(--label-2)}
-.ask__row{display:flex;gap:8px}
-.ask__row input{flex:1;min-width:0;background:var(--field)}
-.ask__go{padding:0 18px;white-space:nowrap}
-.ask__photo{width:100%}
-.asknote{margin:0;font-size:1.3rem;line-height:1.8rem;color:var(--label-2)}
-.asknote--warn{color:var(--warn-text)}
-.asknote--bad{color:var(--danger-text)}
-
-/* photo → ingredient breakdown preview */
-.dish{background:var(--field);border-radius:var(--r-field);padding:12px 14px}
-.dish__head{font-size:1.5rem;font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px}
-.dish__head small{font-size:1.3rem;font-weight:400;color:var(--label-2);white-space:nowrap}
-.dish__list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.dish__item{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:baseline;font-size:1.5rem}
-.dish__nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dish__amt{color:var(--label-2);font-size:1.3rem;white-space:nowrap}
-.dish__mac{color:var(--label-2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.dish__total{margin-top:10px;padding-top:8px;border-top:.5px solid var(--separator);font-size:1.5rem;font-weight:600;font-variant-numeric:tabular-nums}
 
 [hidden]{display:none!important}
 
@@ -372,6 +352,8 @@ button:disabled{cursor:default}
 .is-searching .nav,
 .is-searching .largetitle,
 .is-searching .summary,
+.is-searching #notices,
+.is-searching .estline,
 .is-searching .remaining,
 .is-searching #entriesWrap,
 .is-searching .section__head{display:none}
@@ -383,7 +365,7 @@ button:disabled{cursor:default}
 
 /* results: one inset list, best match at the bottom next to the field */
 .is-searching .tiles{display:flex;flex-direction:column-reverse;gap:0;background:var(--surface);border-radius:var(--r-card);overflow:hidden}
-.is-searching .tiles:has(.tiles__empty){background:none}
+
 .is-searching .tile{flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;min-height:56px;padding:8px 16px;border-radius:0}
 .is-searching .tile:not(:first-child)::before{content:"";position:absolute;bottom:0;inset-inline-start:16px;inset-inline-end:0;height:.5px;background:var(--separator)}
 .is-searching .tile__mark{position:static;flex:0 0 auto}
@@ -391,3 +373,213 @@ button:disabled{cursor:default}
 .is-searching .tile__sub{display:none}
 .is-searching .tile__macros{flex:0 0 auto}
 .is-searching .tile:not(:has(.tile__mark)) .tile__name{padding-inline-start:28px}   /* names line up with or without a mark */
+
+/* ============ logging food that is not in the database ============ */
+
+/* one inset list, used for the two ways in, for ingredients and for foods to pick */
+.pick{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 16px;text-align:start;position:relative;transition:background 100ms}
+.pick+.pick::before,.ing+.ing::before{content:"";position:absolute;top:0;inset-inline-start:16px;inset-inline-end:0;height:.5px;background:var(--separator)}
+.pick:active{background:var(--surface-press)}
+.pick:disabled{opacity:.45}
+.pick svg{flex:0 0 auto}
+.pick>span{flex:1;min-width:0;display:block}
+.pick b{display:block;font-size:1.7rem;line-height:2.2rem;font-weight:600}
+.pick small{display:block;font-size:1.5rem;line-height:2rem;color:var(--label-2)}
+.pick>.go{flex:0 0 auto}
+.pick--sm{min-height:52px;padding:8px 16px}
+.pick--sm b{font-weight:400}
+.pick--sm small{font-size:1.3rem;line-height:1.8rem}
+.go{color:var(--accent-text);font-size:1.5rem;font-weight:600;flex:0 0 auto}
+
+.ask-line{margin:0 4px 12px;font-size:1.5rem;line-height:2rem;color:var(--label-2);text-align:start}
+.ask-line b{display:block;font-size:2rem;line-height:2.5rem;font-weight:600;color:var(--label)}
+
+/* the printed table, only to show where the two numbers are */
+.label{background:var(--surface);border-radius:var(--r-field);overflow:hidden;font-size:1.3rem;line-height:1.8rem;color:var(--label-2)}
+.label div{display:flex;justify-content:space-between;padding:6px 14px}
+.label div+div{border-top:.5px solid var(--separator)}
+.label .hit{color:var(--label);font-weight:600;background:var(--fill)}
+.label i{width:36px;height:8px;border-radius:999px;background:var(--fill-press);align-self:center}
+.label .hit i{background:var(--label)}
+
+/* one choice out of a few. the check carries the state, the raised thumb only helps */
+.seg{display:flex;background:var(--fill);border-radius:999px;padding:2px}
+.seg button{flex:1 1 0;min-height:44px;padding:0 6px;border-radius:999px;font-size:1.5rem;white-space:nowrap;
+  display:flex;align-items:center;justify-content:center;gap:4px;transition:background 120ms}
+.seg button[aria-checked=true]{background:var(--surface);font-weight:600}
+.seg button:active{background:var(--fill-press)}
+.fldset{display:flex;flex-direction:column;gap:6px;min-width:0;margin:0;padding:0;border:0}
+.unit{position:relative;display:block}
+.unit>em{position:absolute;inset-inline-end:14px;top:0;height:100%;display:flex;align-items:center;font-style:normal;font-size:1.5rem;color:var(--label-2)}
+.fld .unit input{padding-inline-end:60px}
+.presets{display:flex;gap:8px}
+.presets .btn{flex:1;padding:0;font-size:1.5rem}
+.note{display:flex;gap:8px;margin:0 4px;font-size:1.5rem;line-height:2rem}
+.note svg{flex:0 0 auto;color:var(--warn-text)}
+
+/* the answer: protein first, calories second */
+.sum{margin:0 4px}
+.sum__cap{font-size:1.3rem;line-height:1.8rem;color:var(--label-2)}
+.sum__row{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:16px}
+.sum__p{font-size:1.7rem;font-weight:600;white-space:nowrap}
+.sum__p b{font-family:var(--font-num);font-size:3.4rem;line-height:4.1rem;font-weight:700;font-variant-numeric:tabular-nums}
+.sum__k{font-size:1.7rem;color:var(--label-2);white-space:nowrap}
+.sum__k b{font-weight:600;color:var(--label);font-variant-numeric:tabular-nums}
+.sum--part{display:flex;gap:8px;align-items:baseline;font-size:1.5rem;line-height:2rem;color:var(--label-2)}
+.sum--part b{color:var(--label);font-weight:600}
+.sum__edit{display:block;width:100%;text-align:start;border-radius:var(--r-field)}
+.pen{color:var(--label-2);vertical-align:-1px}
+
+/* ingredient row */
+.ing{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;min-height:60px;position:relative;background:var(--surface)}
+[dir=rtl] .ing{padding:10px 16px 10px 12px}
+.ing>div{flex:1;min-width:0}
+.ing b{display:block;font-size:1.7rem;line-height:2.2rem;font-weight:400}
+.ing small{display:block;font-size:1.3rem;line-height:1.8rem;color:var(--label-2)}
+.ing strong{font-weight:600;color:var(--label)}
+.lnk{color:var(--accent-text);font-size:1.3rem;position:relative}
+.lnk::after{content:"";position:absolute;inset:-13px -6px}
+/* the amount is a button everywhere it appears: list, journal */
+.qty{position:relative;flex:0 0 auto;height:34px;min-width:52px;padding:0 14px;border-radius:999px;background:var(--fill);
+  font-size:1.5rem;font-weight:600;white-space:nowrap;transition:background 100ms}
+.qty::after{content:"";position:absolute;inset:-5px 0}
+.qty:active{background:var(--fill-press)}
+.yn{display:flex;gap:8px}
+.list>.pick--add{color:var(--accent-text);justify-content:flex-start}
+.h{margin:0 4px -8px;font-size:1.7rem;line-height:2.2rem;font-weight:600}
+
+/* primary action, pinned under the scroll */
+.sheet__foot{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;padding:12px var(--gutter) 16px;border-top:.5px solid var(--separator)}
+.sheet__foot .sum{margin-bottom:8px}
+.sheet__foot .hint{margin:4px 4px 0}
+.sheet__foot .textbtn{align-self:center}
+.sheet__body{min-height:0}
+.sheet__body>*{flex:0 0 auto}
+
+/* what the button is about to log, under the question it answers. never scrolls away */
+.nowline{margin:6px -8px;font-size:1.5rem;line-height:2rem;text-align:center}
+.nowline--empty{color:var(--label-2)}
+.nowline b{font-weight:600}
+.nowline bdi{white-space:nowrap}
+
+.sheet__bar h2 button{min-height:44px;padding:0 8px}
+.toast__undo{position:relative}
+.toast__undo::after{content:"";position:absolute;inset:-6px 0}
+
+/* photo: nothing is ever drawn on top of it */
+.shot{display:grid;place-items:center;align-content:center;gap:6px;width:100%;background:var(--surface);border-radius:var(--r-card);
+  min-height:160px;padding:16px;text-align:center;transition:background 100ms}
+.shot:active{background:var(--surface-press)}
+.shot svg{color:var(--accent-text)}
+.shot b{font-size:2rem;line-height:2.5rem;font-weight:600}
+.shot small{font-size:1.5rem;color:var(--label-2)}
+.pic{display:block;background:var(--fill);border-radius:var(--r-row);object-fit:cover}
+.pic--l{width:100%;height:150px}
+.pic--s{flex:0 0 auto;width:60px;height:60px}
+.picbar{display:flex;align-items:center;justify-content:space-between;margin:-12px 4px -12px;font-size:1.3rem;color:var(--label-2)}
+
+/* what happened, and the next step */
+.notice{background:var(--surface);border-radius:var(--r-card);padding:16px;display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
+.notice__top{display:flex;gap:12px;align-items:flex-start}
+.notice__top>svg{flex:0 0 auto;color:var(--label-2)}
+.notice__top>div:not(.pic){flex:1;min-width:0}
+.notice b{display:block;font-size:1.7rem;line-height:2.2rem;font-weight:600}
+.notice p{margin:2px 0 0;font-size:1.5rem;line-height:2rem;color:var(--label-2)}
+.sheet .notice{margin:0}
+.notice .actions .btn{padding:0 10px}
+.btn--danger{color:var(--danger-text)}
+.wait{display:grid;place-items:center;gap:12px;padding:28px 0;text-align:center;font-size:1.7rem;font-weight:600}
+.wait small{display:block;font-size:1.5rem;font-weight:400;color:var(--label-2)}
+.spin{color:var(--label-2)}
+
+/* signature: a known number is a solid arc, an estimate is a dashed one */
+.ring__est{fill:none;stroke-width:10;stroke-dasharray:4 4}
+.ring--protein .ring__est{stroke:var(--green)}
+.ring--kcal .ring__est{stroke:var(--indigo)}
+.ring__fill--now{stroke-linecap:butt;transition:none}
+.estline{margin:12px 4px 0;font-size:1.5rem;line-height:2rem;text-align:center;color:var(--label)}
+.estline+.remaining{margin-top:2px}
+
+
+.entry__meta bdi,.ing small bdi{white-space:nowrap}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.textbtn--mid{display:block;margin-inline:auto}
+.textbtn--start{align-self:flex-start}
+.waitcard{display:flex;align-items:center;gap:12px;font-size:1.5rem;line-height:2rem}
+.waitcard>span{min-width:0;overflow-wrap:anywhere}
+.spin svg{display:block;animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.sum__cap{margin:0}
+.sum__cap--in{padding-inline:4px}
+.sum__cap--under{margin:-8px 4px 0}
+.row .sum__cap{display:block}
+.prose{font-size:1.5rem;line-height:2.1rem}
+.prose p{margin:0}
+.prose p+p{margin-top:12px}
+.prose a{display:inline-block;padding-block:12px;margin-block:-12px;color:var(--accent-text)}
+.gap{height:8px}
+.keyhint{margin:-8px 4px 0;font-size:1.3rem;line-height:1.8rem;color:var(--label-2)}
+.keyhint p{margin:0}
+.keyhint p+p{margin-top:6px}
+a.lnk{font-size:inherit}
+.live{display:flex;flex-direction:column;gap:12px}
+.live>.ask-line{margin-bottom:0}
+.live:empty{display:none}
+.unit>em{pointer-events:none}
+.notice .actions{align-items:center}
+.notice .actions .textbtn{flex:1 1 140px;font-size:1.5rem}
+.notice__row{display:flex;align-items:center;gap:12px;font-size:1.5rem;line-height:2rem;border-top:.5px solid var(--separator);padding-top:8px}
+.notice__row>div{flex:1;min-width:0}
+.notice__row .textbtn{font-size:1.5rem}
+.estline:empty{display:none}
+#flowTitle:focus{outline:none}      /* focus lands here only so a screen reader reads the new screen */
+
+/* a saved dish in the grid: one tap logs it, and the part is a button of its own */
+.tile--dish{padding:0;gap:0;cursor:pointer}
+.tile--dish:active{transform:none}
+.tile__go{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;width:100%;padding:14px 14px 6px;text-align:start;border-radius:18px}
+.tile__go:active{background:var(--surface-press)}
+.tile__note{font-size:1.3rem;line-height:1.8rem;color:var(--label-2)}
+.tile--dish>.qty{align-self:flex-start;margin:0 14px 12px}
+.is-editing .tile--dish>.qty{visibility:hidden}
+.tiles__none{grid-column:1/-1}
+.is-searching .tiles:has(.tiles__none){background:none;border-radius:0;overflow:visible}
+.is-searching .tile--dish{padding:0;gap:0}
+.is-searching .tile__go{flex-direction:column;justify-content:center;gap:0;min-height:56px;padding:8px 16px}
+.is-searching .tile--dish:not(:has(.tile__mark)) .tile__name{flex:none;padding-inline-start:0}
+.is-searching .tile--dish>.qty{align-self:center;margin:0;margin-inline-end:16px}
+.list>.tile--dish{flex-direction:row;align-items:center;min-height:60px;border-radius:0}
+.list>.tile--dish+.tile--dish{border-top:.5px solid var(--separator)}
+.list>.tile--dish>.qty{margin:0;margin-inline-end:16px;align-self:center}
+
+/* the sheet stands above the keyboard, and gives its space to the field and the button */
+#sheetFlow{bottom:var(--kb,0px);max-height:calc(94dvh - var(--kb,0px))}
+#sheetFlow .sheet__foot{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+#sheetFlow .sheet__body{padding-bottom:20px}
+.kb-open #sheetFlow .sheet__foot{padding-bottom:12px}
+.kb-open #sheetFlow .sheet__foot :is(.fldset,.nowline){display:none}
+
+@media (hover:hover){
+  .pick:hover:enabled,.shot:hover{background:var(--surface-press)}
+  .qty:hover,.btn--secondary:hover{background:var(--fill-press)}
+  .btn--primary:hover:enabled{box-shadow:var(--glass-shadow)}
+  .textbtn:hover,.lnk:hover{text-decoration:underline;text-underline-offset:4px}
+  .seg button:hover:not([aria-checked=true]){background:var(--fill)}
+}
+/* sheets are one step lighter in dark, and so is what lies on them */
+@media (prefers-color-scheme:dark){
+  .sheet :is(.list,.label,.ing,.notice,.shot,.tile){background-color:var(--gray5)}
+  .sheet .label .hit{background-color:var(--fill)}
+  .sheet .seg button[aria-checked=true]{background:var(--gray3)}
+  .sheet .pick:active,.sheet .shot:active{background:var(--gray4)}
+}
+@media (prefers-contrast:more){
+  .notice,.label,.shot,.seg{outline:1px solid var(--separator)}
+}
+@media (prefers-reduced-motion:reduce){ .spin svg{animation:none!important} }
+@media (max-width:360px){
+  .grid2--keep{grid-template-columns:1fr 1fr}
+  .seg button{font-size:1.3rem;padding:0 4px}
+}
+/* the light blue of high contrast in dark needs black text. Here, because .btn--primary above is white */
+@media (prefers-color-scheme:dark) and (prefers-contrast:more){ .glass--tint,.btn--primary{color:#000} }
