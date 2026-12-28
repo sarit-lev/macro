@@ -54,7 +54,7 @@ Object.assign(T.he, {
   st_busy:'שירות ההערכות עמוס', st_busy2:'עדיין עמוס', st_busy_s:'זה לא קשור למה ששלחת. הצילום נשאר בטלפון.', st_busy_n:'זה לא קשור למה ששלחת. המילים נשארות בטלפון.',
   st_arrived:'ההערכה הגיעה', st_arrived_s:'בערך {p} חלבון, {k}, לכל מה שבצילום.', st_arrived_n:'בערך {p} חלבון, {k}, לכל המנה.',
   st_quota:'ההערכות של היום נגמרו', st_quota_s:'יהיו חדשות מחר.', st_quota_mid:'יהיו חדשות מחר. את המנה הזו אפשר לרשום עכשיו ממרכיבים.',
-  st_account:'ההערכות לא זמינות כרגע', st_account_s:'כדאי לבדוק את המפתח או את הקרדיט.', to_settings:'להגדרות',
+  st_nokey:'כדי לקבל הערכה מצילום צריך להוסיף מפתח', st_account:'ההערכות לא זמינות כרגע', st_account_s:'כדאי לבדוק את המפתח או את הקרדיט.', to_settings:'להגדרות',
   st_unknown:'לא זיהינו מה המנה', st_unknown_s:'שם או כמה מילים יעזרו.', st_refused:'לא התקבלה הערכה למנה הזו', st_cut:'לא הצלחנו להעריך את המנה', st_other_s:'אפשר לרשום אותה ממרכיבים, או לתאר במילים ולנסות שוב.',
   log_wait:'לרשום, וההערכה תיספר לבד', log_wait_off:'כשתהיה רשת והאפליקציה פתוחה', log_wait_busy:'האפליקציה תמשיך לנסות, גם בפתיחה הבאה', fill_now:'לקבל מספר עכשיו, גם בלי רשת',
   retry:'לנסות שוב', reshoot:'לצלם שוב', in_words:'לתאר במילים', to_list:'להמשיך לרשימת המרכיבים', similar:'דומה, מהמאגר',
@@ -119,7 +119,7 @@ Object.assign(T.en, {
   st_busy:'The estimate service is busy', st_busy2:'Still busy', st_busy_s:'It is not about what you sent. The photo stays on the phone.', st_busy_n:'It is not about what you sent. The words stay on the phone.',
   st_arrived:'The estimate arrived', st_arrived_s:'About {p} protein, {k}, for all that is in the photo.', st_arrived_n:'About {p} protein, {k}, for the whole dish.',
   st_quota:'Today’s estimates are used up', st_quota_s:'There will be new ones tomorrow.', st_quota_mid:'There will be new ones tomorrow. This dish can be logged now from its ingredients.',
-  st_account:'Estimates are not available right now', st_account_s:'Check the key or the credit.', to_settings:'Settings',
+  st_nokey:'To get an estimate from a photo, add a key', st_account:'Estimates are not available right now', st_account_s:'Check the key or the credit.', to_settings:'Settings',
   st_unknown:'We could not tell what the dish is', st_unknown_s:'A name or a few words will help.', st_refused:'No estimate was given for this dish', st_cut:'We could not estimate the dish', st_other_s:'It can be logged from its ingredients, or described in words and tried again.',
   log_wait:'Log it, the estimate will be added', log_wait_off:'When there is a connection and the app is open', log_wait_busy:'The app keeps trying, also the next time it opens', fill_now:'Get a number now, even offline',
   retry:'Try again', reshoot:'Take another photo', in_words:'Describe in words', to_list:'Continue to the ingredients', similar:'Similar, from the database',
@@ -370,7 +370,9 @@ async function finish(date, entry, food, ops, msg){
 /* ---------------- a dish: photo, words, list ---------------- */
 const canAsk = () => SECRETS.gemini_key ? (estimatesLeft()>0 ? '' : 'quota') : 'account';
 const spendNotice = () => notice('key', t('st_account'), t('st_spend_s',{a:studio()}));
-const accountNotice = () => notice('key', t('st_account'), `${t('st_account_s')} <button class="lnk" data-a="settings" data-k="settings">${t('to_settings')}</button>`);
+const settingsLink = () => `<button class="lnk" data-a="settings" data-k="settings">${t('to_settings')}</button>`;
+/* a key that is missing is not a fault, so it is not worded as one */
+const accountNotice = () => SECRETS.gemini_key ? notice('key', t('st_account'), `${t('st_account_s')} ${settingsLink()}`) : notice('key', t('st_nokey'), settingsLink());
 function similarDishes(){
   const words = norm(F.name).split(/\s+/).filter(w=>w.length>1);
   const score = f => words.filter(w=>norm(f.name_he).includes(w) || norm(f.name_en).includes(w)).length;
