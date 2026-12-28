@@ -31,7 +31,7 @@ Object.assign(T.he, {
   write_ph:'למשל: פאד תאי עוף', get_est:'לקבל הערכה מ-AI', fill_self:'למלא מרכיבים לבד', your_photo:'הצילום שלך', replace:'להחליף',
   what_ate_opt:'מה אכלת (רשות)', hidden_q:'מה לא מופיע בצילום? (רשות)', hidden_help:'הכי עוזר: כמה עוף, בשר או טופו היה, ואם המנה הייתה שמנונית.',
   privacy:'הצילום נשלח לניתוח בשירות AI חיצוני, ולא נשמר אצלנו.', details:'פרטים', first_hint:'זו הערכה, ואפשר לתקן אותה לפני הרישום', last_one:'נשארה הערכה אחת להיום',
-  priv_title:'לאן הצילום נשלח', priv_1:'הצילום המוקטן והמילים נשלחים מהטלפון ישר ל-Gemini API של Google. היומן, היעדים והמיקום שבו צולמה התמונה לא נשלחים.',
+  priv_title:'לאן הצילום נשלח', priv_1:'הצילום המוקטן ומה שכתבת נשלחים מהטלפון ישר ל-Gemini API של Google. בתיקון במילים נשלחת גם רשימת המרכיבים, עם הכמויות ומה שהוסר ממנה. היומן, היעדים והמיקום שבו צולמה התמונה לא נשלחים.',
   priv_2:'עם מפתח של פרויקט שמוגדר בו חיוב, Google לא משתמשת בתוכן לשיפור המוצרים שלה. היא שומרת אותו לזמן מוגבל, לאיתור שימוש אסור ולדרישות חוק.',
   priv_3:'עם מפתח חינמי, בלי חיוב, Google משתמשת בתוכן לשיפור המוצרים שלה, ובודקים אנושיים עשויים לראות אותו. עדיף לא לצלם אנשים או פרטים אישיים.',
   priv_link:'התנאים של Google', bad_photo:'התמונה לא נפתחה. אפשר לנסות תמונה אחרת',
@@ -62,6 +62,9 @@ Object.assign(T.he, {
   est_line:'מתוכם בהערכה: {p} חלבון, {k}', wait_line_one:'הסכום עוד לא כולל מנה אחת שמחכה להערכה', wait_line:'הסכום עוד לא כולל {n} מנות שמחכות להערכה',
   fail_line_one:'הסכום לא כולל מנה אחת בלי הערכה', fail_line:'הסכום לא כולל {n} מנות בלי הערכה',
   row_offline:'מחכה לרשת. ההערכה תיספר לבד', row_busy:'השירות עמוס. ההערכה תיספר לבד', row_running:'ה-AI מעריך עכשיו', row_quota:'מחכה להערכות של מחר. תיספר לבד', row_failed:'אין הערכה',
+  key_1:'נוצר ב-Google AI Studio ונשמר רק בטלפון הזה.', key_2:'במפתח חינמי Google משתמשת בצילומים ובמילים לשיפור המוצרים שלה, ואנשים עשויים לראות אותם. במפתח של פרויקט עם חיוב, לא.', key_3:'איך יודעים: {a}, פרויקט עם חיוב מסומן Paid.', key_page:'בעמוד המפתחות',
+  st_spend_s:'נגמרה תקרת ההוצאה ב-Google. {a}', st_rate_s:'אולי נגמרה המכסה או תקרת ההוצאה ב-Google. {a}', in_studio:'אפשר לבדוק ב-AI Studio.', row_rate:'עדיין עמוס. אולי נגמרה מכסה ב-Google',
+  why_account:'המפתח או הקרדיט לא עבדו.', why_spend:'נגמרה תקרת ההוצאה ב-Google.', photo_kept:'הצילום שמור כאן.', arrived_high:'ההערכה של {x} גבוהה מהרגיל', check_high:'כדאי לבדוק כמויות.', row_high:'גבוה מהרגיל',
   arrived_one:'ההערכה של {x} הגיעה', arrived_s:'נספרה {d}: בערך {p} חלבון, {k}. אכלת {a}', arrived_many:'הגיעו {n} הערכות', arrived_row:'{d}, בערך {p} חלבון, {k}',
   in_today:'היום', in_yesterday:'אתמול', in_date:'ב-{d}', check_amounts:'לבדוק כמויות', ok:'בסדר',
   failed_one:'לא הצלחנו להעריך את {x}', failed_s:'אפשר לרשום אותה ממרכיבים. הצילום שמור כאן', failed_n:'אפשר לרשום אותה ממרכיבים.', fill_items:'למלא מרכיבים', del_entry:'למחוק את המנה',
@@ -93,7 +96,7 @@ Object.assign(T.en, {
   write_ph:'e.g. chicken pad thai', get_est:'Get an AI estimate', fill_self:'Fill in ingredients myself', your_photo:'Your photo', replace:'Replace',
   what_ate_opt:'What did you eat (optional)', hidden_q:'What does the photo not show? (optional)', hidden_help:'Most useful: how much chicken, meat or tofu there was, and whether it was oily.',
   privacy:'The photo is sent to an outside AI service for analysis, and we do not keep it.', details:'Details', first_hint:'This is an estimate. It can be corrected before logging', last_one:'One estimate left for today',
-  priv_title:'Where the photo goes', priv_1:'The reduced photo and the words go from this phone straight to Google’s Gemini API. The diary, the targets and the place the photo was taken are not sent.',
+  priv_title:'Where the photo goes', priv_1:'The reduced photo and what you wrote go from this phone straight to Google’s Gemini API. A correction in words also sends the list of ingredients, with the amounts and what was removed from it. The diary, the targets and the place the photo was taken are not sent.',
   priv_2:'With a key from a project that has billing, Google does not use the content to improve its products. It keeps it for a limited time, to detect prohibited use and to meet legal requirements.',
   priv_3:'With a free key, without billing, Google uses the content to improve its products, and human reviewers may see it. Better not to photograph people or personal details.',
   priv_link:'Google’s terms', bad_photo:'That photo could not be opened. Try another one',
@@ -124,6 +127,9 @@ Object.assign(T.en, {
   est_line:'Of which estimated: {p} protein, {k}', wait_line_one:'The total does not include one dish waiting for an estimate', wait_line:'The total does not include {n} dishes waiting for an estimate',
   fail_line_one:'The total does not include one dish without an estimate', fail_line:'The total does not include {n} dishes without an estimate',
   row_offline:'Waiting for a connection', row_busy:'Service busy. Will be added by itself', row_running:'The AI is estimating now', row_quota:'Waiting for tomorrow’s estimates', row_failed:'No estimate',
+  key_1:'Created in Google AI Studio and kept on this phone only.', key_2:'With a free key, Google uses the photos and the words to improve its products, and people may see them. With a key from a project that has billing, it does not.', key_3:'How to tell: {a}, a project with billing is marked Paid.', key_page:'on the keys page',
+  st_spend_s:'The spending cap at Google was reached. {a}', st_rate_s:'The quota or the spending cap at Google may have run out. {a}', in_studio:'Check in AI Studio.', row_rate:'Still busy. A Google quota may have run out',
+  why_account:'The key or the credit did not work.', why_spend:'The spending cap at Google was reached.', photo_kept:'The photo is kept here.', arrived_high:'The estimate for {x} is higher than usual', check_high:'The amounts are worth checking.', row_high:'higher than usual',
   arrived_one:'The estimate for {x} arrived', arrived_s:'Counted {d}: about {p} protein, {k}. You ate: {a}', arrived_many:'{n} estimates arrived', arrived_row:'{d}, about {p} protein, {k}',
   in_today:'today', in_yesterday:'yesterday', in_date:'on {d}', check_amounts:'Check amounts', ok:'OK',
   failed_one:'We could not estimate {x}', failed_s:'It can be logged from its ingredients. The photo is kept here', failed_n:'It can be logged from its ingredients.', fill_items:'Fill in ingredients', del_entry:'Delete the dish',
@@ -146,6 +152,8 @@ const I = {
 };
 const btn = (a, text, kind='primary', off) => `<button class="btn btn--${kind}" data-a="${a}" data-k="${a}"${off?' disabled':''}>${text}</button>`;
 const link = (a, text, cls='') => `<button class="textbtn ${cls}" data-a="${a}" data-k="${a}">${text}</button>`;
+const out = (url, text) => `<a class="lnk" href="${url}" target="_blank" rel="noopener">${text}</a>`;
+const studio = () => out('https://aistudio.google.com/billing', t('in_studio'));
 const hint = s => `<p class="hint">${s}</p>`;
 const note = s => s ? `<p class="note">${ic(I.warn,20)}<span>${s}</span></p>` : '';
 const live = (key, html) => `<div class="live" data-live="${key}">${html}</div>`;
@@ -359,6 +367,7 @@ async function finish(date, entry, food, ops, msg){
 
 /* ---------------- a dish: photo, words, list ---------------- */
 const canAsk = () => SECRETS.gemini_key ? (estimatesLeft()>0 ? '' : 'quota') : 'account';
+const spendNotice = () => notice('key', t('st_account'), t('st_spend_s',{a:studio()}));
 const accountNotice = () => notice('key', t('st_account'), `${t('st_account_s')} <button class="lnk" data-a="settings" data-k="settings">${t('to_settings')}</button>`);
 function similarDishes(){
   const words = norm(F.name).split(/\s+/).filter(w=>w.length>1);
@@ -409,6 +418,7 @@ function tookEstimate(f, dish, err){
   }
   f.after = err.after||0; f.ran = !!err.ran;
   const again = f.stuck==='busy' && err.why==='busy';
+  f.rate = err.rate ? (f.rate||0)+1 : 0;
   f.stuck = err.why; f.again = again;
   if(f.screen==='wait' || f.screen==='stuck') go('stuck');
 }
@@ -456,7 +466,7 @@ function tookFix(dish, err){
     if(dropped.length) offerBack(dropped);
     return;
   }
-  const key = { offline:'st_offline', busy:'st_busy', slow:'st_slow', account:'st_account', refused:'st_refused' }[err.why] || 'st_cut';
+  const key = { offline:'st_offline', busy:'st_busy', slow:'st_slow', account:'st_account', spend:'st_account', quota:'st_quota', refused:'st_refused' }[err.why] || 'st_cut';
   go('list'); showToast(t(key));
 }
 function sourceNote(i){
@@ -627,7 +637,7 @@ const SCREENS = {
         + partSeg('part', F.part, partLabel()) + switchRow(t('save_list'), F.save), foot:btn('toList', t('to_list')) };
     }
     if(wait) return { title, left:'back',
-      body: notice(s==='offline'?'offline':'clock', t(s==='busy'&&F.again ? 'st_busy2' : 'st_'+s), t(s==='slow' ? 'st_slow_s' : 'st_'+s+(F.photo?'_s':'_n')))
+      body: notice(s==='offline'?'offline':'clock', t(s==='busy'&&F.again ? 'st_busy2' : 'st_'+s), s==='busy' && F.rate>1 ? t('st_rate_s',{a:studio()}) : t(s==='slow' ? 'st_slow_s' : 'st_'+s+(F.photo?'_s':'_n')))
         + partSeg('part', F.part, partLabel()) + switchRow(t('save_later'), F.save),
       foot: btn('logPending', t('log_wait'), 'primary', !F.part) + hint(t(s==='offline'?'log_wait_off':'log_wait_busy'))
         + (s==='offline' ? `<span class="gap"></span>${btn('manual', t('fill_self'), 'secondary')}${hint(t('fill_now'))}${link('retry', t('retry'))}`
@@ -635,7 +645,7 @@ const SCREENS = {
     if(s==='unknown') return { title:t('dish_title'), left:'back', focus:'name',
       body: notice('ask', t('st_unknown'), t('st_unknown_s')) + field('name', t('what_ate'), F.name, {ph:t('write_ph')}),
       foot: btn('retry', t('retry'), 'primary', !F.name.trim() || F.name.trim()===F.triedName) + btn('shoot', t('reshoot'), 'secondary') + link('manual', t('fill_self')) };
-    const n = s==='quota' ? notice('clock', t('st_quota'), t('st_quota_mid')) : s==='account' ? accountNotice() : notice('warn', t(s==='refused'?'st_refused':'st_cut'), t('st_other_s'));
+    const n = s==='quota' ? notice('clock', t('st_quota'), t('st_quota_mid')) : s==='account' ? accountNotice() : s==='spend' ? spendNotice() : notice('warn', t(s==='refused'?'st_refused':'st_cut'), t('st_other_s'));
     return { title, left:'back', body: n + pic(PHOTO,'l'), foot: btn('manual', t('fill_self')) + (s==='refused'||s==='cut' ? link('describe', t('in_words')) : '') };
   }
 };
@@ -802,7 +812,7 @@ async function logPending(){
   const entry = Object.assign({ eid:uid(), food_id:'', kcal:0, protein:0, carbs:0, fat:0, qty:1, part:f.part, at:new Date().toISOString() }, n, { pending:{
     id:f.id, why: slow ? 'run' : f.stuck==='offline' ? 'offline' : 'busy', since:now, sent: slow ? now : 0, save:f.save, words:f.words||'', photo:!!f.photo, unnamed:!(f.name||'').trim(),
     // the first retry after a refusal comes in a minute. A request that ran without an answer counts as a try
-    tries: f.ran ? 1 : 0, steps: f.stuck==='busy' ? 1 : 0, next: f.stuck==='busy' ? now + (f.after||BUSY_STEPS[0]) : 0 } });
+    tries: f.ran ? 1 : 0, steps: f.stuck==='busy' ? 1 : 0, rate: f.rate||0, next: f.stuck==='busy' ? now + (f.after||BUSY_STEPS[0]) : 0 } });
   await finish(f.date, entry, null, [['meta', DRAFTS]], t('logged_wait'));
   queueTick();
 }
@@ -853,6 +863,12 @@ async function swapFood(next, was, msg){
 }
 
 /* ---------------- above the rings: what arrived, what failed, what was left in the middle ---------------- */
+/* why it failed, when that is something to fix */
+function failedText(p){
+  if(!KEY_CAUSES.includes(p.cause)) return t(p.photo ? 'failed_s' : 'failed_n');
+  const go = p.cause==='spend' ? studio() : `<button class="lnk" data-n="settings">${t('to_settings')}</button>`;
+  return [t('why_'+p.cause), p.photo ? t('photo_kept') : '', go].filter(Boolean).join(' ');
+}
 function renderNotices(){
   const wrap = document.getElementById('notices'); if(!wrap) return;
   const all = watched(), got = all.filter(w=>w.arrived), lost = all.filter(w=>w.pending && w.pending.failed);
@@ -861,12 +877,12 @@ function renderNotices(){
   const html = [];
   if(got.length===1){
     const w = got[0];
-    html.push(notice('done', t('arrived_one',{x:bdi(foodName(w))}), t('arrived_s',Object.assign({d:dayName(w.date,'in'),a:partText(w.part)},nums(w))),
+    html.push(notice('done', t(isHigh(w) ? 'arrived_high' : 'arrived_one',{x:bdi(foodName(w))}), t('arrived_s',Object.assign({d:dayName(w.date,'in'),a:partText(w.part)},nums(w))) + (isHigh(w) ? '. '+t('check_high') : ''),
       `<div class="actions">${act('check',w,t('check_amounts'))}${act('ok',w,t('ok'))}</div>`));
   } else if(got.length) html.push(`<div class="notice"><div class="notice__top">${ic(I.done)}<div><b>${t('arrived_many',{n:got.length})}</b></div></div>${got.map(w=>
-      `<div class="notice__row"><div>${bdi(foodName(w))}<p>${t('arrived_row',Object.assign({d:dayName(w.date,'in')},nums(w)))}</p></div>${act('check',w,t('check_amounts'),'textbtn')}</div>`).join('')}<div class="actions"><button class="btn btn--secondary" data-n="okAll">${t('ok')}</button></div></div>`);
-  for(const w of lost) html.push(`<div class="notice"><div class="notice__top"><div><b>${t('failed_one',{x:bdi(foodName(w))})}</b><p>${t(w.pending.photo?'failed_s':'failed_n')}</p></div>${w.pending.photo?`<img class="pic pic--s" data-photo="${esc(w.id)}" alt="${esc(t('your_photo'))}">`:''}</div>
-      <div class="actions">${act('fill',w,t('fill_items'))}${act('del',w,t('del_entry'),'textbtn btn--danger')}</div></div>`);
+      `<div class="notice__row"><div>${bdi(foodName(w))}<p>${t('arrived_row',Object.assign({d:dayName(w.date,'in')},nums(w)))}${isHigh(w) ? ', '+t('row_high') : ''}</p></div>${act('check',w,t('check_amounts'),'textbtn')}</div>`).join('')}<div class="actions"><button class="btn btn--secondary" data-n="okAll">${t('ok')}</button></div></div>`);
+  for(const w of lost) html.push(`<div class="notice"><div class="notice__top"><div><b>${t('failed_one',{x:bdi(foodName(w))})}</b><p>${failedText(w.pending)}</p></div>${w.pending.photo?`<img class="pic pic--s" data-photo="${esc(w.id)}" alt="${esc(t('your_photo'))}">`:''}</div>
+      <div class="actions">${CAN_RETRY.includes(w.pending.cause) ? act('retry',w,t('retry')) : ''}${act('fill',w,t('fill_items'))}${act('del',w,t('del_entry'),'textbtn btn--danger')}</div></div>`);
   // one draft at a time, the newest, so the rings stay in sight
   for(const d of DRAFTS.list.filter(x=>!F || F.id!==x.id).slice(-1)) html.push(notice('pen', t('draft_q',{x:bdi((d.name||'').trim()||t('dish_title'))}), t('draft_s'),
       `<div class="actions">${act('cont',d,t('cont'))}${act('drop',d,t('del'),'textbtn btn--danger')}</div>`));
@@ -882,6 +898,7 @@ async function acknowledge(list){
 const N = {
   check:(d,e)=>openEntryDish(d,e), fill:(d,e)=>openEntryDish(d,e),
   ok:(d,e)=>acknowledge(watched().filter(w=>w.eid===e)), okAll:()=>acknowledge(watched().filter(w=>w.arrived)),
+  retry:(d,e)=>requeue(watched().filter(w=>w.eid===e)), settings:()=>openSettings(),
   async del(date, eid){
     let entry; await changeDayRead(date, eid, e=>{ entry = e; }); if(!entry) return;
     try{ await dropEntry(date, eid); }catch(err){ notSaved(err); return; }

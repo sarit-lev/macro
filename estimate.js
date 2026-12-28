@@ -8,7 +8,7 @@ const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/models/';
 
 /* ---------------- the ceiling ----------------
    $1.5 a month, opened day by day: on the 10th, ten days' worth is available, and what was not
-   used carries over. Counted here on the device, so a spend cap in Google AI Studio is worth
+   used carries over. Counted here on the device, so a spend cap in Google AI Studio, a little above this, is worth
    setting too. A key without billing costs nothing, but the app can't tell, so it counts as paid.
    Prices: dollars per million tokens, input and output, thinking included in the output.
    From ai.google.dev/gemini-api/docs/pricing, checked 2026-12-28. */
@@ -19,6 +19,8 @@ const PRICES = {
   'gemini-3.5-flash': () => [1.5,9]
 };
 const PRICE_UNKNOWN = [4,20];       // a model we have no price for is counted as an expensive one
+const MAX_OUTPUT = 8000;            // thinking shares this with the list
+const LONGEST = [4000,MAX_OUTPUT];
 const FIRST_USE = [2400,2500];      // tokens in and out, until there are real ones. An estimate, not measured
 
 /* uses holds tokens and not dollars, so a price change applies from its first day */
@@ -46,6 +48,8 @@ function oneCost(){
 function estimatesFunded(){
   budgetMonth();
   const [y,m,d] = israelDate().split('-').map(Number);
+  // the longest answer a request may get has to fit too, so the month never goes over
+  if(AI.spent + costOf(LONGEST) > MONTH_BUDGET) return 0;
   const open = MONTH_BUDGET * d / new Date(y,m,0).getDate();
   return Math.max(0, Math.floor((open - AI.spent)/oneCost() + 1e-6));
 }
@@ -117,7 +121,9 @@ function dishPrompt(input){
 }
 
 /* every way a request can end without a list becomes one of these reasons:
-   offline, busy, slow, cut, account, refused, unknown, quota.
+   offline, busy, slow, cut, account, refused, unknown, quota,
+   spend: a spending cap set at Google. absurd: a number no food can have, which is not an answer.
+   rate: the service said too many requests, which can also mean that a quota ran out.
    ran: the request reached the model, so it may have been paid for */
 class EstimateError extends Error{
   constructor(why, more){ super(why); this.why = why; Object.assign(this, more); }
@@ -130,9 +136,11 @@ async function readError(res){
   try{ const b = await res.json(); err = (Array.isArray(b) ? b[0] : b).error || {}; }catch(e){}
   console.warn('estimate refused by the API', res.status, err.status, err.message);
   if(res.status===413) return new EstimateError('cut');
+  // Google has no fixed sign for its own spending cap, only the words of the message. They are never shown
+  if(res.status===429 && /spend(ing)?[\s-]+(cap|limit)/i.test(err.message||'')) return new EstimateError('spend');
   if(res.status===429 || res.status===408 || res.status>=500){
     const wait = (err.details||[]).find(d=>d.retryDelay);
-    return new EstimateError('busy', { after: wait ? (parseFloat(wait.retryDelay)||0)*1000 : 0 });
+    return new EstimateError('busy', { rate:res.status===429, after: wait ? (parseFloat(wait.retryDelay)||0)*1000 : 0 });
   }
   return new EstimateError('account');     // key, credit, billing, permission, or a model that is not available
 }
@@ -164,7 +172,7 @@ async function callModel(input, signal){
         systemInstruction:{ parts:[{ text:DISH_SYSTEM }] },
         contents:[{ role:'user', parts }],
         generationConfig:{
-          maxOutputTokens:8000,        // thinking shares this budget with the list
+          maxOutputTokens:MAX_OUTPUT,
           thinkingConfig:{ thinkingLevel: input.photo ? 'MEDIUM' : 'LOW' },
           responseFormat:{ text:{ mimeType:'APPLICATION_JSON', schema:DISH_SCHEMA } }
         }
@@ -213,28 +221,35 @@ async function callModel(input, signal){
   catch(e){ throw new EstimateError('cut', { ran:true }); }
 }
 
-/* the answer is material, so nothing in it is used before it was checked */
+/* the answer is material, so nothing in it is used before it was checked. A number no food can have is
+   never trimmed into a possible one: the whole answer is refused. Calories get 10% and 10 more to be off. */
+const GRAMS = { g:1, ml:1, tbsp:20, tsp:7, cup:250 };
+function impossible(c){
+  const { amount, kcal, protein_g:protein } = c;
+  if(![amount, kcal, protein].every(v=>Number.isFinite(v) && v>=0) || amount>5000) return true;
+  const over = (kcal, limit) => kcal > limit*1.1 + 10;
+  if(over(protein*4, kcal)) return true;
+  const grams = GRAMS[c.unit];
+  return grams ? over(kcal, amount*grams*9) || protein > amount*grams + 1
+               : over(kcal, amount*2500) || protein > amount*200;
+}
 function readDish(raw, input){
   const said = [input.name, input.words, input.fix && input.fix.text].filter(Boolean).join('\n');
   const num = v => Number.isFinite(v) && v>0 ? v : 0;
-  const items = (Array.isArray(raw.components) ? raw.components : []).map(c=>{
-    const he = String(c.name_he||c.name_en||'').trim().slice(0,60), en = String(c.name_en||c.name_he||'').trim().slice(0,60);
-    const amount = num(c.amount);
-    if(!he || !amount || amount>5000) return null;
-    const quote = String(c.quote||'').trim();
-    const weighed = c.unit==='g' || c.unit==='ml';
-    // nothing is denser than pure fat, and no food is more than all protein
-    const kcal = weighed ? Math.min(num(c.kcal), amount*9) : num(c.kcal);
-    const protein = weighed ? Math.min(num(c.protein_g), amount) : num(c.protein_g);
+  const rows = (Array.isArray(raw.components) ? raw.components : []).filter(c=>c && c.amount!==0);
+  if(rows.some(impossible)){ console.warn('estimate with an impossible number', rows.filter(impossible)); throw new EstimateError('absurd', { ran:true }); }
+  const items = rows.map(c=>{
+    const he = String(c.name_he||c.name_en||'מרכיב').trim().slice(0,60), en = String(c.name_en||c.name_he||'Ingredient').trim().slice(0,60);
+    const amount = c.amount, quote = String(c.quote||'').trim();
     return {
       id:uid(), was:String(c.id||''), name_he:he, name_en:en,
       unit:['g','ml','unit','tbsp','tsp','cup'].includes(c.unit) ? c.unit : 'g',
-      amount, base:amount, ai:amount, kcal, protein, carbs:num(c.carbs_g), fat:num(c.fat_g),
+      amount, base:amount, ai:amount, kcal:c.kcal, protein:c.protein_g, carbs:num(c.carbs_g), fat:num(c.fat_g),
       src: c.amount_source==='written' && !quote ? 'assumed' : c.amount_source,
       quote: quote && said.includes(quote) ? quote : '',
       seen: !!input.photo && !!c.visible
     };
-  }).filter(Boolean);
+  });
   if(!items.length) throw new EstimateError('unknown');
   // the main source of protein first, then what was assumed, then the rest
   const main = items.reduce((a,b)=> b.protein>a.protein ? b : a);
@@ -248,10 +263,11 @@ async function estimateDish(input, signal){
   if(!SECRETS.gemini_key) throw new EstimateError('account');
   if(!input.photo && !input.name && !input.words) throw new EstimateError('unknown');
   if(!navigator.onLine) throw new EstimateError('offline');
+  if(estimatesFunded()<1) throw new EstimateError('quota');        // whoever asks, the month's ceiling is checked here
   try{ return readDish(await callModel(input, signal), input); }
   catch(e){
-    // an answer that was cut short is worth one more try, if there is budget for it
-    if(!(e.why==='cut' && e.ran) || signal.aborted || estimatesFunded()<1) throw e;
+    // an answer that was cut short, or has an impossible number, is worth one more try, if there is budget for it
+    if(!((e.why==='cut' && e.ran) || e.why==='absurd') || signal.aborted || estimatesFunded()<1) throw e;
     return readDish(await callModel(input, signal), input);
   }
 }
@@ -325,18 +341,22 @@ async function queueAnswer(w, dish, error){
       delete e.pending; got = e;
       return extra;
     }
-    if(error.why==='account' || error.why==='refused' || error.why==='unknown'){ p.failed = Date.now(); return; }
+    p.rate = error.rate ? (p.rate||0)+1 : 0;
+    if(['account','spend','refused','unknown','absurd'].includes(error.why)){ p.failed = Date.now(); p.cause = error.why; return; }
+    if(error.why==='quota'){ p.why = 'quota'; p.next = 0; return; }
     if(error.ran || NO_ANSWER.has(error.why)) p.tries++;
-    if(p.tries>=MAX_TRIES){ p.failed = Date.now(); return; }
+    if(p.tries>=MAX_TRIES){ p.failed = Date.now(); p.cause = 'tries'; return; }
     if(error.why==='offline'){ p.why = 'offline'; p.next = error.ran ? Date.now()+BUSY_STEPS[0] : 0; return; }
     p.why = 'busy';
     const step = BUSY_STEPS[p.steps]; p.steps++;
     p.next = error.after ? Date.now()+error.after : step ? Date.now()+step : NEXT_OPENING;
   }).catch(e=>console.warn('estimate not saved', e));
-  if(got) say(t('arrived_one',{x:foodName(got)}));
+  if(got) say(t(isHigh(got) ? 'arrived_high' : 'arrived_one',{x:foodName(got)}));
   render();
   queueTick();
 }
+/* possible, but worth a look: it was counted without being seen first */
+const isHigh = e => e.kcal>=2000 || e.protein>=120;
 let ticking = false;
 async function queueTick(){
   if(ticking) return;
@@ -344,7 +364,7 @@ async function queueTick(){
   try{
     const now = Date.now();
     for(const w of waitingDishes()){
-      if(!RUNS[w.id] && now - w.pending.since > GIVE_UP_AFTER){ await changePending(w, e=>{ e.pending.failed = now; }); render(); }
+      if(!RUNS[w.id] && now - w.pending.since > GIVE_UP_AFTER){ await changePending(w, e=>{ e.pending.failed = now; e.pending.cause = 'late'; }); render(); }
     }
     const list = waitingDishes();
     if(!list.length || !navigator.onLine || list.some(w=>RUNS[w.id])) return;    // one after the other
@@ -363,6 +383,16 @@ async function queueTick(){
   }catch(e){ console.warn('queue', e); }
   finally{ ticking = false; }
 }
+/* a failed dish goes back to waiting and starts over. The same photo would get the same refusal, so not every one can */
+const KEY_CAUSES = ['account','spend'], CAN_RETRY = [...KEY_CAUSES,'late','tries'];
+async function requeue(list){
+  for(const w of list) await changePending(w, e=>{
+    delete e.pending.failed; delete e.pending.cause;
+    Object.assign(e.pending, { since:Date.now(), sent:0, tries:0, steps:0, rate:0, next:0, why:navigator.onLine ? 'run' : 'offline' });
+  }).catch(notSaved);
+  renderDay(); await queueTick(); renderDay();
+}
+const retryKeyFailures = () => requeue(watched().filter(w=>w.pending && w.pending.failed && KEY_CAUSES.includes(w.pending.cause)));
 /* coming back to the app, or to the network, is a reason to try right away */
 async function queueWake(){
   for(const w of waitingDishes()) if(w.pending.next && !RUNS[w.id]) await changePending(w, e=>{ e.pending.next = 0; }).catch(()=>{});
@@ -375,7 +405,7 @@ async function startEstimates(){
   await watchAll();
   for(const w of waitingDishes()) if(w.pending.sent) await changePending(w, e=>{
     e.pending.sent = 0; e.pending.tries++;
-    if(e.pending.tries>=MAX_TRIES) e.pending.failed = Date.now();
+    if(e.pending.tries>=MAX_TRIES){ e.pending.failed = Date.now(); e.pending.cause = 'tries'; }
   });
   // photos nobody needs any more: not in a draft, not waiting or failed, or arrived over a week ago
   const need = new Set(DRAFTS.list.map(d=>photoKey(d.id)));

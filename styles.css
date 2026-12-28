@@ -518,6 +518,10 @@ button.entry__main:active{opacity:.45}
 .prose p+p{margin-top:12px}
 .prose a{display:inline-block;padding-block:12px;margin-block:-12px;color:var(--accent-text)}
 .gap{height:8px}
+.keyhint{margin:-8px 4px 0;font-size:1.3rem;line-height:1.8rem;color:var(--label-2)}
+.keyhint p{margin:0}
+.keyhint p+p{margin-top:6px}
+a.lnk{font-size:inherit}
 .live{display:flex;flex-direction:column;gap:12px}
 .live>.ask-line{margin-bottom:0}
 .live:empty{display:none}

@@ -73,7 +73,7 @@ Both are off until configured, and the app works fully without either.
   model is `gemini-3.8-flash`, editable in Settings. The app holds itself to $1.5 a month at the
   paid price, spread over the days. With billing on the project, Google does not use the photos to
   improve its products; with a free key it does, and people may review them. A spend cap can also
-  be set in AI Studio.
+  be set in AI Studio. Keep it a little above $1.5, so the app's own ceiling, which explains itself, comes first.
 - **Google Drive backup** — create an OAuth 2.0 Client ID (type *Web application*) in a
   Google Cloud project with authorized JavaScript origin `https://<user>.github.io`, and
   paste the client ID into Settings. The client ID is public by design, so unlike the API

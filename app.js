@@ -21,7 +21,7 @@ const T = {
     lbl_target_kcal:'יעד קלוריות', lbl_target_protein:'יעד חלבון (גרם)', lbl_lang:'שפת ממשק',
     export:'ייצוא גיבוי (JSON)', import:'ייבוא מגיבוי', close:'סגירה',
     sec_ai:'הערכות AI', lbl_api_key:'מפתח Gemini API',
-    api_key_hint:'נוצר ב-Google AI Studio ונשמר רק בטלפון הזה.', key_wrong:'זה מפתח של Anthropic. כאן צריך מפתח של Gemini',
+    key_wrong:'זה מפתח של Anthropic. כאן צריך מפתח של Gemini',
     old_key:'מפתח Anthropic ישן שמור בטלפון, וכבר לא בשימוש', old_key_del:'למחוק',
     lbl_model:'מודל', key_saved:'המפתח נשמר', key_cleared:'המפתח נמחק',
     sec_backup:'גיבוי', share_export:'שיתוף גיבוי', drive_connect:'חיבור לגוגל דרייב',
@@ -57,7 +57,7 @@ const T = {
     lbl_target_kcal:'Calorie target', lbl_target_protein:'Protein target (g)', lbl_lang:'Interface language',
     export:'Export backup (JSON)', import:'Import backup', close:'Close',
     sec_ai:'AI estimates', lbl_api_key:'Gemini API key',
-    api_key_hint:'Created in Google AI Studio and kept on this phone only.', key_wrong:'That is an Anthropic key. This field takes a Gemini key',
+    key_wrong:'That is an Anthropic key. This field takes a Gemini key',
     old_key:'An old Anthropic key is stored on this phone and no longer used', old_key_del:'Delete',
     lbl_model:'Model', key_saved:'Key saved', key_cleared:'Key cleared',
     sec_backup:'Backup', share_export:'Share backup', drive_connect:'Connect Google Drive',
@@ -460,6 +460,7 @@ function pendingText(p){
   if(p.failed) return t('row_failed');
   if(RUNS[p.id]) return t('row_running');
   if(!navigator.onLine || p.why==='offline') return t('row_offline');
+  if(p.why==='busy' && p.rate>1) return t('row_rate');
   return t(p.why==='quota' ? 'row_quota' : p.why==='busy' ? 'row_busy' : 'row_running');
 }
 function entryHTML(e, i){
@@ -794,6 +795,7 @@ function openSettings(){
   document.getElementById('sLang').value = LANG;
   document.getElementById('sApiKey').value = SECRETS.gemini_key || '';
   document.getElementById('sModel').value = SECRETS.gemini_model || DEFAULT_MODEL;
+  document.getElementById('keyHint').innerHTML = `<p>${t('key_1')}</p><p>${t('key_2')}</p><p>${t('key_3',{a:out('https://aistudio.google.com/api-keys', t('key_page'))})}</p>`;
   document.getElementById('oldKeyRow').hidden = !SECRETS.anthropic_key;
   document.getElementById('sGoogleId').value = SECRETS.google_client_id || '';
   renderBackupStatus();
@@ -1120,6 +1122,7 @@ function wire(){
     if(v.startsWith('sk-ant-')){ e.target.value = SECRETS.gemini_key; showToast(t('key_wrong')); return; }
     SECRETS.gemini_key = v; await saveSecrets();
     showToast(t(v ? 'key_saved' : 'key_cleared'));
+    if(v) await retryKeyFailures();
     queueWake();
   });
   document.getElementById('sModel').addEventListener('change', async e=>{
