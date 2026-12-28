@@ -74,7 +74,7 @@ figcaption b{display:block;font-size:17px}
 </head>
 <body><main>
 
-<p class="meta">🧭 UX designer · 28/12/2026 · גרסה 3.4 · Macro 1.1.0 · סקיצה, בלי עיצוב סופי ובלי נוסח סופי</p>
+<p class="meta">🧭 UX designer · 28/12/2026 · גרסה 3.5 · Macro 1.1.0 · סקיצה, בלי עיצוב סופי ובלי נוסח סופי</p>
 <h1>לרשום אוכל שלא במאגר, בלי לחשב לבד</h1>
 <p>כל שלושת המקרים מתחילים מאותה שאלה: <b>יש מולך אריזה עם תווית?</b></p>
 <ul>
@@ -92,7 +92,7 @@ figcaption b{display:block;font-size:17px}
 <li><b>הנוסח ניטרלי מבחינת מגדר:</b> שם פועל, או לשון עבר כשהיא מתאימה (״כמה אכלת?״).</li>
 <li><b>מתחילים בלי שרת,</b> עם המפתח האישי שכבר יש בהגדרות, ועד 1.5 דולר בחודש. שרת ייבנה כשתיכנס התחברות. <a href="#options">מה זה אומר בפועל</a>.</li>
 </ul>
-<p class="cap">חדש בגרסה 3: שואלים כמה נאכל גם כשאין רשת, ההודעה על הערכה שהגיעה אומרת לאיזה יום נספרה, ויש מסכים להערכות שנגמרו ולהערכה שנכשלה. בגרסה 3.1: Macro הוא כרגע רק לשרית, והתקרה, מסך 4ב והשאלות עודכנו לפי זה. בגרסה 3.3, אחרי <a href="mock.html">המוק</a>: יחידות שואלות גם את משקל האריזה, ובמסכים 5 ו-5ב החלק שנאכל כתוב מעל הכפתור. בגרסה 3.4: גם הקלוריות להיום כתובות שם, והנוסח ניטרלי מבחינת מגדר.</p>
+<p class="cap">חדש בגרסה 3: שואלים כמה נאכל גם כשאין רשת, ההודעה על הערכה שהגיעה אומרת לאיזה יום נספרה, ויש מסכים להערכות שנגמרו ולהערכה שנכשלה. בגרסה 3.1: Macro הוא כרגע רק לשרית, והתקרה, מסך 4ב והשאלות עודכנו לפי זה. בגרסה 3.3, אחרי <a href="mock.html">המוק</a>: יחידות שואלות גם את משקל האריזה, ובמסכים 5 ו-5ב החלק שנאכל כתוב מעל הכפתור. בגרסה 3.4: גם הקלוריות להיום כתובות שם, והנוסח ניטרלי מבחינת מגדר. בגרסה 3.5, אחרי הביקורת על המוק: שום חלק לא מסומן מראש במנה, השאלה כמה נאכל קבועה מעל הכפתור, ומנה שמורה נרשמת בחלק האחרון.</p>
 
 <table style="max-width:720px;margin-top:32px">
 <tr><th>כניסה</th><td>חיפוש שלא מצא, או כפתור <span class="nw">ה-+</span></td></tr>
@@ -190,40 +190,42 @@ figcaption b{display:block;font-size:17px}
 <div class="btn pri">לקבל הערכה מ-AI</div>
 <div class="lk">למלא מרכיבים לבד</div></div></figure>
 
-<figure><figcaption><b>4ב. ההערכות של היום נגמרו</b>אומרים לפני שמצלמים. הרשימה היא הפעולה הראשית, ומנה דומה מהמאגר נרשמת בלחיצה.</figcaption>
+<figure><figcaption><b>4ב. ההערכות של היום נגמרו</b>אומרים לפני שמצלמים. הרשימה היא הפעולה הראשית, ומנה דומה מהמאגר נרשמת בלחיצה, כמו ב-1ב.</figcaption>
 <div class="ph"><div class="bar"><span>ביטול</span><b>מנה בלי תווית</b><span></span></div>
 <div class="aiz" style="min-height:80px"><span><span class="tag">AI 4</span></span><b>ההערכות של היום נגמרו</b><span>יהיו חדשות מחר.</span></div>
 <span class="lab">מה אכלת</span><div class="f"><span>פאד תאי עוף</span></div>
-<div class="row"><span>פאד תאי טופו<br><small>מהמאגר · הערכה</small></span><span class="k">לרשום</span></div>
+<div class="row"><span>פאד תאי טופו<br><small>מהמאגר · הערכה · בערך 38 גרם חלבון · 900 קל׳</small></span><span class="k">הכול</span></div>
 <div class="btn pri">למלא מרכיבים לבד</div></div></figure>
 
-<figure><figcaption><b>5. רשימת המרכיבים, מה-AI</b>כל כמות היא כפתור שפותח את מסך 3. בלי צילום השאלה היא ״כמה מהמנה אכלת״. השמירה במאגר גלויה ואפשר לכבות אותה. הרשימה ארוכה מהטלפון, ולכן השורה שמעל הכפתור נשארת מולך עם החלק שנבחר, ולחיצה עליה מביאה לשאלה. הפירוט המלא, כולל התיקון, <a href="ai-spec.html">בהגדרות של ה-AI UX designer</a>. <span class="tag">AI 3</span></figcaption>
+<figure><figcaption><b>5. רשימת המרכיבים, מה-AI</b>כל כמות היא כפתור שפותח את מסך 3. בלי צילום השאלה היא ״כמה מהמנה אכלת״. השמירה במאגר גלויה ואפשר לכבות אותה. השאלה כמה נאכל קבועה מעל הכפתור, מחוץ לגלילה, ושום חלק לא מסומן מראש. בדוגמה: העוף תוקן מ-150 ל-200 גרם, והמנה עלתה מ-63 ל-79 גרם חלבון. נאכל חצי. הפירוט המלא, כולל התיקון, <a href="ai-spec.html">בהגדרות של ה-AI UX designer</a>. <span class="tag">AI 3</span></figcaption>
 <div class="ph"><div class="bar"><span>חזרה</span><b>פאד תאי עוף</b><span></span></div>
-<div class="sum"><span class="cap">הערכה של AI, לכל מה שבצילום</span><b>בערך 63 גרם חלבון</b>בערך 1,030 קלוריות</div>
-<div class="row"><span>עוף<br><small>46 גרם · 250 קל׳</small></span><span class="k">150 גרם</span></div>
+<div class="sum"><span class="cap">הערכה של AI עם תיקון שלך, לכל מה שבצילום</span><b>בערך 79 גרם חלבון</b>בערך 1,110 קלוריות</div>
+<div class="row"><span>עוף<br><small>62 גרם חלבון · 330 קל׳. תיקנת</small></span><span class="k" style="white-space:nowrap">200 גרם</span></div>
 <div class="row"><span>שמן<br><small>הנחה, לא מופיע בצילום</small></span><span class="k">2 כפות</span></div>
 <div class="row"><span>ועוד ארבעה מרכיבים</span></div>
 <div class="f" style="color:#5f5f5f"><span>להוסיף מרכיב…</span></div>
-<span class="lab">כמה ממה שבצילום אכלת</span>
-<div class="chips"><span>רבע</span><span>חצי</span><span>¾</span><span class="on">הכול</span></div>
 <div class="row"><span>לשמור במאגר לפעמים הבאות<br><small>המנה השלמה, עם המרכיבים</small></span><span class="k" style="background:#333;color:#fff">כן</span></div>
-<div class="cap" style="text-align:center">להיום: הכול, בערך 63 גרם חלבון <span style="white-space:nowrap">· 1,030 קל׳</span></div>
+<div style="border-top:1px solid var(--line);margin-top:auto"></div>
+<span class="lab">כמה ממה שבצילום אכלת</span>
+<div class="chips"><span>רבע</span><span class="on">חצי</span><span>¾</span><span>הכול</span></div>
+<div class="cap" style="text-align:center">להיום: חצי, בערך 40 גרם חלבון <span style="white-space:nowrap">· 560 קל׳</span></div>
 <div class="btn pri">לרשום להיום</div></div></figure>
 
-<figure><figcaption><b>5ב. אותה רשימה, ממלאים לבד</b>עובד בלי רשת. שמן ורוטב נשאלים תמיד, כי קל לשכוח אותם. לכל מרכיב יש מספר.</figcaption>
+<figure><figcaption><b>5ב. אותה רשימה, ממלאים לבד</b>עובד בלי רשת. שמן ורוטב נשאלים תמיד, כי קל לשכוח אותם. לכל מרכיב יש מספר. כאן עוד לא נבחר חלק, ולכן הכפתור מחכה.</figcaption>
 <div class="ph"><div class="bar"><span>חזרה</span><b>פאד תאי עוף</b><span></span></div>
 <div class="sum"><b>בערך 48 גרם חלבון</b>בערך 600 קלוריות</div>
-<div class="row"><span>חזה עוף בגריל<br><small>37 גרם · 200 קל׳</small></span><span class="k">120 גרם</span></div>
-<div class="row"><span>ביצה<br><small>6 גרם · 70 קל׳</small></span><span class="k">1</span></div>
-<div class="row"><span>אורז מבושל<br><small>במקום אטריות אורז · 5 גרם · 210 קל׳</small></span><span class="k">1 כוס</span></div>
-<div class="row"><span>שמן זית<br><small>0 גרם · 120 קל׳</small></span><span class="k">1 כף</span></div>
+<div class="row"><span>חזה עוף בגריל<br><small>37 גרם חלבון · 200 קל׳</small></span><span class="k">120 גרם</span></div>
+<div class="row"><span>ביצה<br><small>6 גרם חלבון · 70 קל׳</small></span><span class="k">1</span></div>
+<div class="row"><span>אורז מבושל<br><small>במקום אטריות אורז · 5 גרם חלבון · 210 קל׳</small></span><span class="k">1 כוס</span></div>
+<div class="row"><span>שמן זית<br><small>0 גרם חלבון · 120 קל׳</small></span><span class="k">1 כף</span></div>
 <div class="row"><span>היה רוטב?</span><span style="display:flex;gap:6px"><span class="k">לא</span><span class="k">כן</span></span></div>
 <div class="f" style="color:#5f5f5f"><span>להוסיף מרכיב…</span></div>
-<span class="lab">כמה מהמנה אכלת</span>
-<div class="chips"><span>רבע</span><span>חצי</span><span>¾</span><span class="on">הכול</span></div>
 <div class="row"><span>לשמור במאגר לפעמים הבאות</span><span class="k" style="background:#333;color:#fff">כן</span></div>
-<div class="cap" style="text-align:center">להיום: הכול, בערך 48 גרם חלבון <span style="white-space:nowrap">· 600 קל׳</span></div>
-<div class="btn pri">לרשום להיום</div></div></figure>
+<div style="border-top:1px solid var(--line);margin-top:auto"></div>
+<span class="lab">כמה מהמנה אכלת</span>
+<div class="chips"><span>רבע</span><span>חצי</span><span>¾</span><span>הכול</span></div>
+<div class="cap" style="text-align:center">כאן יופיעו החלבון והקלוריות להיום</div>
+<div class="btn pri" style="background:#ddd;color:#5f5f5f;border-color:#bbb">לרשום להיום</div></div></figure>
 
 <figure><figcaption><b>5ג. מרכיב שלא במאגר</b>במקום להכניס אותו בלי מספרים, בוחרים את הדומה לו. השורה זוכרת במקום מה הוא נבחר.</figcaption>
 <div class="ph"><div class="bar"><span>חזרה</span><b>להוסיף מרכיב</b><span></span></div>
@@ -244,9 +246,9 @@ figcaption b{display:block;font-size:17px}
 <div class="row"><span>לשמור במאגר לפעמים הבאות<br><small>כשיהיו לה מספרים</small></span><span class="k" style="background:#333;color:#fff">כן</span></div>
 <div class="lk">לנסות שוב</div></div></figure>
 
-<figure><figcaption><b>1ב. בפעם הבאה</b>המנה מופיעה בחיפוש וב״המנות שלי״. לחיצה רושמת את המנה השלמה, והכמות ביומן פותחת שינוי. אין צילום ואין הערכה חדשה.</figcaption>
+<figure><figcaption><b>1ב. בפעם הבאה</b>המנה מופיעה בחיפוש וב״המנות שלי״. לחיצה על המנה רושמת בדיוק את מה שכתוב בשורה: החלק מהפעם האחרונה, אחרי התיקונים. ״חצי״ הוא כפתור, ומחליפים בו את החלק לפני הרישום. אין צילום ואין הערכה חדשה.</figcaption>
 <div class="ph"><div class="gap"></div>
-<div class="btn" style="text-align:start"><b>פאד תאי עוף</b><small>הערכה · בערך 63 גרם חלבון · 1,030 קל׳</small><small>מנה שלמה</small></div>
+<div class="row"><span><b>פאד תאי עוף</b><br><small>הערכה · בערך 40 גרם חלבון · 560 קל׳</small></span><span class="k">חצי</span></div>
 <div class="lk">זו מנה אחרת? לצלם או לתאר</div>
 <div class="f"><span>פאד תאי</span><span aria-hidden="true">✕</span></div></div></figure>
 </div>
@@ -257,9 +259,9 @@ figcaption b{display:block;font-size:17px}
 <div class="ph"><b style="font-size:20px">היום</b>
 <div class="rings"><div><b>75</b>חלבון, מתוך 150</div><div><b>853</b>קלוריות, מתוך 1400</div></div>
 <div class="cap" style="text-align:center">מתוכם בהערכה: 40 גרם חלבון, 560 קלוריות</div>
-<div class="row"><span>פודינג חלבון<br><small>15 גרם · 113 קל׳</small></span><span class="k">150 גרם</span></div>
-<div class="row"><span>קוטג׳ 5%<br><small>20 גרם · 180 קל׳</small></span><span class="k">180 גרם</span></div>
-<div class="row"><span>פאד תאי עוף<br><small>הערכה · בערך 40 גרם · 560 קל׳</small></span><span class="k">חצי</span></div>
+<div class="row"><span>פודינג חלבון<br><small>15 גרם חלבון · 113 קל׳</small></span><span class="k">150 גרם</span></div>
+<div class="row"><span>קוטג׳ 5%<br><small>20 גרם חלבון · 180 קל׳</small></span><span class="k">180 גרם</span></div>
+<div class="row"><span>פאד תאי עוף<br><small>הערכה · בערך 40 גרם חלבון · 560 קל׳</small></span><span class="k">חצי</span></div>
 <div class="toast"><span>נוסף ונשמר במאגר</span><u>ביטול</u></div></div></figure>
 
 <figure><figcaption><b>8ב. מחכה להערכה</b>המנה ברשימה, והסכום אומר שהיא עוד לא בפנים. לחיצה עליה פותחת את 5ב, למילוי בלי לחכות.</figcaption>
@@ -333,9 +335,9 @@ figcaption b{display:block;font-size:17px}
 <tr><td>2. תווית</td><td>שדות ריקים וציור התווית. ״להמשיך״ כבוי עד ששני המספרים מלאים</td><td>אין</td><td>ליד השדה: מעל 900 קלוריות או מעל 100 גרם חלבון ל-100 גרם לא ייתכן. אם החלבון לבדו שווה יותר מהקלוריות (4 לגרם), שואלים אם המספרים התחלפו ולא חוסמים</td><td>עוברים ל-3</td></tr>
 <tr><td>3. כמות</td><td>במאכל חדש אין ברירת מחדל, כדי שלא יירשם מספר שלא נבחר. אחר כך: הכמות האחרונה</td><td>אין</td><td>יותר גרמים ממה שיש באריזה: הערה ליד השדה, לא חוסם</td><td>המסך נסגר, הטבעות מתעדכנות</td></tr>
 <tr><td>4. צילום או מילים</td><td>״לקבל הערכה״ כבוי עד שיש צילום או שם. כשנגמרו ההערכות: 4ב</td><td>AI 2</td><td>אין הרשאה למצלמה: בחירה מהגלריה, או מילים</td><td>עוברים ל-5</td></tr>
-<tr><td>5. רשימה מה-AI</td><td>אין</td><td>AI 2</td><td>עוברים ל-6</td><td>״הכול״ מסומן מראש. לחיצה על שם המנה או על הסכום משנה אותם, ועיפרון קטן מסמן זאת</td></tr>
-<tr><td>5ב. רשימה לבד</td><td>שדה הוספה, שלושה מאכלים נפוצים, ושתי שאלות: שמן ורוטב. ״לרשום להיום״ כבוי עד שיש מרכיב אחד</td><td>אין</td><td>מרכיב שלא במאגר: 5ג. שמן או רוטב בלי תשובה לא חוסמים</td><td>נרשם כמנה אחת</td></tr>
-<tr><td>6. אין הערכה כרגע</td><td>כשידוע מראש שאין רשת, מגיעים לכאן ישר. ״הכול״ מסומן מראש</td><td>אין</td><td>זה מסך השגיאה</td><td>8 עם מספר, או 8ב בהמתנה</td></tr>
+<tr><td>5. רשימה מה-AI</td><td>אין</td><td>AI 2</td><td>עוברים ל-6</td><td>שום חלק לא מסומן מראש, ו״לרשום להיום״ כבוי עד שבוחרים. לחיצה על שם המנה או על הסכום משנה אותם, ועיפרון קטן מסמן זאת</td></tr>
+<tr><td>5ב. רשימה לבד</td><td>שדה הוספה, שלושה מאכלים נפוצים, ושתי שאלות: שמן ורוטב. ״לרשום להיום״ כבוי עד שיש מרכיב אחד ונבחר חלק</td><td>אין</td><td>מרכיב שלא במאגר: 5ג. שמן או רוטב בלי תשובה לא חוסמים</td><td>נרשם כמנה אחת</td></tr>
+<tr><td>6. אין הערכה כרגע</td><td>כשידוע מראש שאין רשת, מגיעים לכאן ישר. שום חלק לא מסומן מראש, ו״לרשום, וההערכה תיספר לבד״ כבוי עד שבוחרים. ״למלא מרכיבים לבד״ פעיל תמיד</td><td>אין</td><td>זה מסך השגיאה</td><td>8 עם מספר, או 8ב בהמתנה</td></tr>
 <tr><td>8. היום</td><td>כמו היום. שעת הרישום נשארת בכל שורה. כשאין לה מקום, השורה הקטנה יורדת לשתי שורות</td><td>8ב, מנה שמחכה</td><td>השמירה נכשלה: המסך נשאר פתוח עם כל מה שמולא. ההערכה נכשלה בסוף: 8ד</td><td>הודעה עם ״ביטול״</td></tr>
 </table></div>
 
@@ -343,13 +345,14 @@ figcaption b{display:block;font-size:17px}
 <div class="scroll"><table class="wide">
 <tr><th>פקד</th><th>לחיצה</th><th>מקלדת</th><th>מה רואים אחר כך</th></tr>
 <tr><td>מאכל במאגר</td><td>נרשם מיד, כמו היום. מאכל בגרמים נרשם בכמות האחרונה, ובפעם הראשונה כמו היום. לחיצה ארוכה עדיין פותחת עריכה</td><td>Enter רושם</td><td>״נוסף״ עם ״ביטול״, ובמאכל בגרמים גם ״כמות״</td></tr>
+<tr><td>מנה שמורה, ב-1ב, ב-4ב וב״המנות שלי״</td><td>נרשמת בחלק שכתוב בשורה, וזה החלק האחרון שנרשם. הכפתור ״חצי״ פותח את ארבעת החלקים, עם התוצאה ו״לרשום להיום״</td><td>Enter רושם. Tab עובר לכפתור החלק</td><td>״נוסף: חצי״ עם ״ביטול״. החלק שנרשם הוא זה שיופיע בפעם הבאה</td></tr>
 <tr><td>הכמות ביומן</td><td>פותחת את מסך 3 עם הערך הנוכחי</td><td>Enter פותח</td><td>השורה והטבעות מתעדכנות</td></tr>
 <tr><td>− ו-+ ביומן</td><td>נשארים רק במאכלים שנמדדים ביחידות. בגרמים מוצג כפתור הכמות</td><td>כמו היום</td><td>המספר משתנה</td></tr>
 <tr><td>רבע, חצי, ¾, הכול</td><td>בחירה אחת. אם חסר משקל האריזה, הסמן עובר לשדה שלו</td><td>חיצים, כבחירה יחידה</td><td>התוצאה מתחלפת מיד ומוקראת לקורא מסך</td></tr>
 <tr><td>יחידות</td><td>״אכלתי 3 מתוך 10״, עם משקל האריזה, או הנפח כשהתווית ל-100 מ״ל. כשהתווית היא ליחידה, שואלים רק כמה, בלי משקל ובלי חלק מהאריזה</td><td>שדות מספר</td><td>אותה תוצאה</td></tr>
-<tr><td>״להיום: הכול״ מעל הכפתור, ב-5 וב-5ב</td><td>גוללת לשאלה כמה נאכל. החלבון והקלוריות להיום כתובים רק כאן, ולא שוב מתחת לבחירה</td><td>Enter</td><td>השורה מתעדכנת עם כל שינוי בחלק או בכמויות</td></tr>
+<tr><td>כמה נאכל, ב-5 וב-5ב</td><td>קבוע מעל הכפתור: השאלה, ארבעת החלקים, ושורה אחת עם החלבון והקלוריות להיום. כשהמקלדת פתוחה נשאר רק הכפתור</td><td>חיצים, כבחירה יחידה</td><td>השורה מתעדכנת עם כל שינוי בחלק או בכמויות</td></tr>
 <tr><td>להמשיך, לרשום להיום</td><td>רישום ליום שמוצג למעלה, ושמירה במאגר יחד</td><td>Enter בשדה האחרון</td><td>מסך 8. אם מוצג יום אחר, הכפתור אומר איזה</td></tr>
-<tr><td>לשמור במאגר לפעמים הבאות</td><td>דלוק מראש. כשכבוי, המנה נרשמת רק ביום. נשמרת המנה השלמה, גם אם נאכל חצי. מאכל עם תווית נשמר תמיד</td><td>רווח מחליף</td><td>ההודעה אחרי הרישום אומרת אם נשמר</td></tr>
+<tr><td>לשמור במאגר לפעמים הבאות</td><td>דלוק מראש. כשכבוי, המנה נרשמת רק ביום. נשמרת המנה השלמה, אחרי התיקונים, ולידה החלק שנאכל. מאכל עם תווית נשמר תמיד</td><td>רווח מחליף</td><td>ההודעה אחרי הרישום אומרת אם נשמר</td></tr>
 <tr><td>לרשום, וההערכה תיספר לבד</td><td>רישום ליום עם החלק שנאכל, ושמירת הבקשה במכשיר. נשלחת כשיש רשת, עד שלושה ניסיונות</td><td>Enter</td><td>8ב, ואחר כך 8ג</td></tr>
 <tr><td>מנה שמחכה</td><td>פותחת את 5ב. אם ממלאים לבד, הבקשה שמחכה מתבטלת. שינוי כמות ביומן חל על ההערכה כשתגיע</td><td>Enter פותח</td><td>המנה נספרת מיד</td></tr>
 <tr><td>היה שמן? היה רוטב?</td><td>״לא״ סוגר את השאלה. ״כן״ פותח בחירה וכמות</td><td>חיצים, כבחירה יחידה</td><td>שורה ברשימה, והסכום מתעדכן</td></tr>
