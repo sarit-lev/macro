@@ -1,33 +1,28 @@
 /* Macro — one-tap nutrition logger. Vanilla JS, IndexedDB, offline-first. */
 'use strict';
-const APP_VERSION = '1.1.0';
-const DEFAULT_MODEL = 'claude-opus-5';
+const APP_VERSION = '1.2.0';
+const DEFAULT_MODEL = 'gemini-3.8-flash';
 /* Starting targets for a fresh install only — a stored value always wins. */
 const DEFAULT_KCAL = 1400, DEFAULT_PROTEIN = 150;
 
 /* ---------------- i18n ---------------- */
 const T = {
   he: {
-    ring_protein:'חלבון · g', ring_kcal:'קלוריות',
+    ring_protein:'חלבון · גרם', ring_kcal:'קלוריות',
     search_ph:'חיפוש מנה…', add_food:'+ מנה',
-    entries_title:'מה אכלת היום', entries_empty:'עוד לא נרשם כלום. הקישי על מנה כדי להוסיף.',
+    entries_title:'מה אכלת היום', entries_empty:'עוד לא נרשם כלום. אפשר ללחוץ על מנה כדי להוסיף.',
     food_new:'מנה חדשה', food_edit:'עריכת מנה',
-    paste_hint:'הדביקי תשובה מ‑Gemini / Claude (kcal + protein) למילוי אוטומטי',
-    paste_ph:'למשל: 240 קלוריות, 32 גרם חלבון…', serving_ph:'1 גביע 170g',
-    lbl_name_he:'שם (עברית)', lbl_name_en:'Name (English)', lbl_kcal:'קלוריות', lbl_protein:'חלבון (g)',
-    lbl_carbs:'פחמימות (g)', lbl_fat:'שומן (g)',
+    paste_hint:'להדביק כאן תשובה עם קלוריות וחלבון, למילוי אוטומטי',
+    paste_ph:'למשל: 240 קלוריות, 32 גרם חלבון…', serving_ph:'1 גביע 170 גרם',
+    lbl_name_he:'שם (עברית)', lbl_name_en:'Name (English)', lbl_kcal:'קלוריות', lbl_protein:'חלבון (גרם)',
+    lbl_carbs:'פחמימות (גרם)', lbl_fat:'שומן (גרם)',
     lbl_serving:'מנה / כמות', lbl_category:'קטגוריה', fav_label:'מועדף (יופיע ראשון)',
     delete:'מחיקה', save:'שמירה', settings:'הגדרות',
-    lbl_target_kcal:'יעד קלוריות', lbl_target_protein:'יעד חלבון (g)', lbl_lang:'שפת ממשק',
+    lbl_target_kcal:'יעד קלוריות', lbl_target_protein:'יעד חלבון (גרם)', lbl_lang:'שפת ממשק',
     export:'ייצוא גיבוי (JSON)', import:'ייבוא מגיבוי', close:'סגירה',
-    ask_hint:'תארי מנה במילים שלך ואמלא את השדות', ask_ph:'קערת קוטג׳ 5% עם מלפפון וקרקר',
-    ask_btn:'שאלי', ask_working:'רגע…', ask_failed:'לא הצלחתי להביא תשובה',
-    ask_refused:'לא קיבלתי תשובה על המנה הזו', ask_badkey:'המפתח לא תקין',
-    conf_high:'הערכה בטוחה', conf_medium:'הערכה סבירה', conf_low:'הערכה גסה, כדאי לבדוק',
-    photo_btn:'📷 צילום מנה', photo_working:'מנתחת…',
-    photo_truncated:'התשובה נקטעה באמצע — נסי תמונה עם פחות מרכיבים',
-    photo_nocomp:'לא זיהיתי מרכיבים בתמונה', dish_total:'סה״כ',
-    sec_ai:'התייעצות על מנות', lbl_api_key:'מפתח Anthropic API', api_key_ph:'sk-ant-…',
+    sec_ai:'הערכות AI', lbl_api_key:'מפתח Gemini API',
+    api_key_hint:'נוצר ב-Google AI Studio ונשמר רק בטלפון הזה.', key_wrong:'זה מפתח של Anthropic. כאן צריך מפתח של Gemini',
+    old_key:'מפתח Anthropic ישן שמור בטלפון, וכבר לא בשימוש', old_key_del:'למחוק',
     lbl_model:'מודל', key_saved:'המפתח נשמר', key_cleared:'המפתח נמחק',
     sec_backup:'גיבוי', share_export:'שיתוף גיבוי', drive_connect:'חיבור לגוגל דרייב',
     drive_disconnect:'ניתוק', drive_backup_now:'גיבוי עכשיו',
@@ -38,22 +33,22 @@ const T = {
     cat_protein:'חלבון', cat_dairy:'חלב', cat_carb:'פחמימה', cat_veg:'ירקות', cat_fruit:'פירות',
     cat_fat:'שומן', cat_snack:'חטיף', cat_drink:'משקה', cat_meal:'ארוחה',
     today:'היום', yesterday:'אתמול', tomorrow:'מחר',
-    added:'נוסף', removed:'נמחק', undo:'ביטול', no_results:'לא נמצאה מנה',
+    added:'נוסף', removed:'נמחק', undo:'ביטול', 
     left_kcal:'נשאר {n} קלוריות', over_kcal:'מעל היעד ב‑{n}',
-    left_protein:'עוד {n}g חלבון', hit_protein:'יעד החלבון הושג ✓',
+    left_protein:'עוד {n} גרם חלבון', hit_protein:'יעד החלבון הושג ✓',
     saved:'נשמר', need_name:'צריך שם וערכים', confirm_del:'למחוק את המנה מהמאגר?',
     ver:'גרסה {v}', imported:'הגיבוי נטען', bad_file:'קובץ לא תקין',
     cancel:'ביטול', done:'סיום', edit:'עריכה', my_foods:'המנות שלי',
     prev_day:'היום הקודם', next_day:'היום הבא', add_food_aria:'הוספת מנה',
     dec:'הפחתה', inc:'הוספה', remove:'הסרה',
-    clear:'ניקוי', close_search:'סגירת החיפוש', unsaved:'יש שינויים שלא נשמרו', discard:'לצאת בלי לשמור', add_named:'הוספת ״{q}״',
+    clear:'ניקוי', close_search:'סגירת החיפוש', unsaved:'יש שינויים שלא נשמרו', discard:'לצאת בלי לשמור',
   },
   en: {
     ring_protein:'protein · g', ring_kcal:'calories',
     search_ph:'Search food…', add_food:'+ Food',
     entries_title:"Today's log", entries_empty:'Nothing logged yet. Tap a food to add.',
     food_new:'New food', food_edit:'Edit food',
-    paste_hint:'Paste a Gemini / Claude reply (kcal + protein) to auto-fill',
+    paste_hint:'Paste a reply with calories and protein to auto-fill',
     paste_ph:'e.g. 240 calories, 32 g protein…', serving_ph:'1 cup 170g',
     lbl_name_he:'Name (Hebrew)', lbl_name_en:'Name (English)', lbl_kcal:'Calories', lbl_protein:'Protein (g)',
     lbl_carbs:'Carbs (g)', lbl_fat:'Fat (g)',
@@ -61,15 +56,9 @@ const T = {
     delete:'Delete', save:'Save', settings:'Settings',
     lbl_target_kcal:'Calorie target', lbl_target_protein:'Protein target (g)', lbl_lang:'Interface language',
     export:'Export backup (JSON)', import:'Import backup', close:'Close',
-    ask_hint:'Describe a dish in your own words and I will fill the fields',
-    ask_ph:'a bowl of 5% cottage cheese with cucumber and a cracker',
-    ask_btn:'Ask', ask_working:'One moment…', ask_failed:"Couldn't get an answer",
-    ask_refused:'No answer returned for that dish', ask_badkey:'That key is not valid',
-    conf_high:'confident estimate', conf_medium:'reasonable estimate', conf_low:'rough estimate, worth checking',
-    photo_btn:'📷 Photograph a dish', photo_working:'Analysing…',
-    photo_truncated:'The reply was cut off — try a dish with fewer ingredients',
-    photo_nocomp:'No ingredients recognised in that photo', dish_total:'Total',
-    sec_ai:'Ask about a dish', lbl_api_key:'Anthropic API key', api_key_ph:'sk-ant-…',
+    sec_ai:'AI estimates', lbl_api_key:'Gemini API key',
+    api_key_hint:'Created in Google AI Studio and kept on this phone only.', key_wrong:'That is an Anthropic key. This field takes a Gemini key',
+    old_key:'An old Anthropic key is stored on this phone and no longer used', old_key_del:'Delete',
     lbl_model:'Model', key_saved:'Key saved', key_cleared:'Key cleared',
     sec_backup:'Backup', share_export:'Share backup', drive_connect:'Connect Google Drive',
     drive_disconnect:'Disconnect', drive_backup_now:'Back up now',
@@ -80,20 +69,20 @@ const T = {
     cat_protein:'Protein', cat_dairy:'Dairy', cat_carb:'Carb', cat_veg:'Veg', cat_fruit:'Fruit',
     cat_fat:'Fat', cat_snack:'Snack', cat_drink:'Drink', cat_meal:'Meal',
     today:'Today', yesterday:'Yesterday', tomorrow:'Tomorrow',
-    added:'Added', removed:'Removed', undo:'Undo', no_results:'No match',
+    added:'Added', removed:'Removed', undo:'Undo', 
     left_kcal:'{n} kcal left', over_kcal:'{n} over target',
-    left_protein:'{n}g protein to go', hit_protein:'Protein target hit ✓',
+    left_protein:'{n} g protein to go', hit_protein:'Protein target hit ✓',
     saved:'Saved', need_name:'Name and values required', confirm_del:'Delete this food from the database?',
     ver:'Version {v}', imported:'Backup loaded', bad_file:'Invalid file',
     cancel:'Cancel', done:'Done', edit:'Edit', my_foods:'My foods',
     prev_day:'Previous day', next_day:'Next day', add_food_aria:'Add food',
     dec:'Decrease', inc:'Increase', remove:'Remove',
-    clear:'Clear', close_search:'Close search', unsaved:'Unsaved changes', discard:'Discard', add_named:'Add “{q}”',
+    clear:'Clear', close_search:'Close search', unsaved:'Unsaved changes', discard:'Discard',
   }
 };
 let LANG = 'he';
 let editMode = false;   // tiles: tap logs; in edit mode, tap opens the editor
-const t = (k, vars) => { let s = (T[LANG] && T[LANG][k]) || (T.he[k] || k); if (vars) for (const p in vars) s = s.replace('{'+p+'}', vars[p]); return s; };
+const t = (k, vars) => { let s = (T[LANG] && T[LANG][k]) || (T.he[k] || k); if (vars) for (const p in vars) s = s.split('{'+p+'}').join(vars[p]); return s; };
 
 /* ---------------- IndexedDB ---------------- */
 const DB_NAME = 'macro', DB_VER = 1;
@@ -118,15 +107,26 @@ const idbPut = (store, val) => new Promise((res,rej)=>{const q=tx(store,'readwri
 const idbDel = (store, key) => new Promise((res,rej)=>{const q=tx(store,'readwrite').delete(key);q.onsuccess=()=>res();q.onerror=()=>rej(q.error);});
 function idbBulkPut(store, arr){return new Promise((res,rej)=>{const s=db.transaction(store,'readwrite').objectStore(store);arr.forEach(v=>s.put(v));s.transaction.oncomplete=()=>res();s.transaction.onerror=()=>rej(s.transaction.error);});}
 
+/* several records in one transaction: either all of them are saved or none.
+   ops: [store, record] puts, [store, null, key] deletes */
+function commit(ops){
+  return new Promise((res,rej)=>{
+    const x = db.transaction([...new Set(ops.map(o=>o[0]))], 'readwrite');
+    for(const [store, val, key] of ops) val===null ? x.objectStore(store).delete(key) : x.objectStore(store).put(val);
+    x.oncomplete = ()=>res(); x.onerror = x.onabort = ()=>rej(x.error);
+  });
+}
+
 /* ---------------- state ---------------- */
 let SETTINGS = { key:'settings', target_kcal:DEFAULT_KCAL, target_protein_g:DEFAULT_PROTEIN, lang:'he', version:APP_VERSION };
 /* secrets live in their own meta record so exportBackup() can never serialise them */
-let SECRETS = { key:'secrets', anthropic_key:'', model:DEFAULT_MODEL, google_client_id:'', drive_file_id:'', drive_last_backup:0 };
+/* anthropic_key and model belong to versions before 1.2, which used Anthropic. They stay as they were
+   until deleted in Settings, and are never sent to Google */
+let SECRETS = { key:'secrets', gemini_key:'', gemini_model:DEFAULT_MODEL, anthropic_key:'', google_client_id:'', drive_file_id:'', drive_last_backup:0 };
 let FOODS = [];
 let FMAP = {};
 let curDate = todayStr();
 let curDay = { date: curDate, entries: [] };
-let lastAction = null;   // for undo
 let toastTimer = null;
 
 /* ---------------- helpers ---------------- */
@@ -145,7 +145,78 @@ function macrosOf(f){
   // carbs/fat are optional — foods predating them read as 0 and are never displayed as a total
   return {kcal:Number(f.kcal)||0, protein:Number(f.protein_g)||0, carbs:Number(f.carbs_g)||0, fat:Number(f.fat_g)||0};
 }
-function dayTotals(){ let k=0,p=0; for(const e of curDay.entries){ k+=e.kcal*e.qty; p+=e.protein*e.qty; } return {kcal:k, protein:p}; }
+/* known: from a label or the database. est: from an estimate or a list of ingredients, both guessed amounts */
+function dayTotals(){
+  const known={kcal:0,protein:0}, est={kcal:0,protein:0};
+  for(const e of curDay.entries){ const to = entryMark(e) ? est : known; to.kcal+=e.kcal*e.qty; to.protein+=e.protein*e.qty; }
+  return { kcal:known.kcal+est.kcal, protein:known.protein+est.protein, known, est };
+}
+
+/* ---------------- amounts ----------------
+   What a food's numbers are for is written in its serving label ("100g", "1 גביע 150g", "1 כוס"),
+   so the form, old records and new ones all read the same way. */
+function measureOf(f){
+  if(f.kind==='combo' || f.kind==='dish') return { unit:'unit', per:1 };
+  const s = f.serving_label||'';
+  let m = s.match(/(\d+(?:\.\d+)?)\s*(?:ml|מ״ל|מ"ל|מיליליטר)/i); if(m && +m[1]>0) return { unit:'ml', per:+m[1] };
+  m = s.match(/(\d+(?:\.\d+)?)\s*(?:g(?![a-z])|גרם|גר׳|גר')/i); if(m && +m[1]>0) return { unit:'g', per:+m[1] };
+  const lead = s.match(/^\s*(\d+)(?:\/(\d+))?/);
+  const per = lead ? +lead[1]/(+lead[2]||1) || 1 : 1;
+  const unit = /כפית|כפיות|tsp/i.test(s) ? 'tsp' : /כף|כפות|tbsp/i.test(s) ? 'tbsp' : /כוס|cup/i.test(s) ? 'cup' : 'unit';
+  return { unit, per };
+}
+const weighed = u => u==='g' || u==='ml';
+/* 0.5 reads as half. Anything finer than a tenth is not something a person measured */
+function num(n){ n = Math.round(n*100)/100; return n===0.5 ? '½' : n===0.25 ? '¼' : n===0.75 ? '¾' : n>=1000 ? n.toLocaleString('en-US') : String(weighedRound(n)); }
+const weighedRound = n => n>=100 ? Math.round(n) : Math.round(n*10)/10;
+function amountText(n, unit){
+  if(unit==='unit') return num(n);
+  return t((n<=1 ? 'one_' : 'many_')+unit, {n:num(n)});
+}
+/* old labels say "100g": show them in the interface's own words */
+function servingText(s){
+  if(LANG!=='he') return s||'';
+  return (s||'').replace(/(\d)\s*g(?![a-z])/gi,'$1 גרם').replace(/(\d)\s*ml(?![a-z])/gi,'$1 מ״ל').replace(/\s*\/ cup/,'');
+}
+/* the amount one tap logs: the last one that was logged, or one serving the first time */
+function tapQty(f){
+  const m = measureOf(f);
+  return weighed(m.unit) && f.last && f.last.amount>0 ? f.last.amount/m.per : 1;
+}
+
+/* ---------------- dishes ----------------
+   A dish is a list of ingredients with amounts. dish: {items, mine, est, photo}
+   items: {name, unit, amount, base, kcal, protein, …}: the numbers are for `base`, so a changed amount scales them.
+   mine: a total typed by hand, which replaces the sum and stops being an estimate.
+   Calories are shown to the nearest 10 and protein to the gram, and totals add up the rounded rows,
+   so adding them by hand gives the same answer. */
+const PARTS = [[0.25,'part_quarter'],[0.5,'part_half'],[0.75,'part_three'],[1,'part_all']];
+const partText = p => { const x = PARTS.find(a=>a[0]===p); return x ? t(x[1]) : Math.round(p*100)+'%'; };
+const tens = n => Math.round(n/10)*10;
+function itemMacros(i){ const r = i.amount/i.base; return { kcal:tens(i.kcal*r), protein:rnd(i.protein*r), carbs:(i.carbs||0)*r, fat:(i.fat||0)*r }; }
+function dishTotal(d){
+  if(d.mine) return { kcal:d.mine.kcal, protein:d.mine.protein, carbs:0, fat:0 };
+  return d.items.map(itemMacros).reduce((a,m)=>({ kcal:a.kcal+m.kcal, protein:a.protein+m.protein, carbs:a.carbs+m.carbs, fat:a.fat+m.fat }), {kcal:0,protein:0,carbs:0,fat:0});
+}
+function dishPart(d, part){
+  const m = dishTotal(d);
+  return { kcal: d.mine ? rnd(m.kcal*part) : tens(m.kcal*part), protein:rnd(m.protein*part), carbs:m.carbs*part, fat:m.fat*part };
+}
+const dishMark = d => d.mine ? '' : d.est;            // 'ai', 'list', or '' when the numbers are real
+const entryMark = e => e.dish && !e.pending ? dishMark(e.dish) : '';
+function setDishNumbers(e){ Object.assign(e, dishPart(e.dish, e.part), {qty:1}); }
+function newDishFood(name_he, name_en, dish, part){
+  const f = { id:slug(name_en), name_he, name_en:name_en||name_he, kind:'dish', components:[], serving_label:t('serving_dish'),
+    category:'meal', favorite:false, use_count:1, last_used:Date.now(), last_part:part };
+  if(FMAP[f.id]) f.id += '-'+Math.random().toString(36).slice(2,6);
+  return setFoodDish(f, dish);
+}
+/* the food keeps its own copy, so correcting a saved dish never rewrites a day */
+function setFoodDish(f, dish){
+  const d = JSON.parse(JSON.stringify(dish)); delete d.photo;
+  const m = dishTotal(d);
+  return Object.assign(f, { dish:d, kcal:m.kcal, protein_g:m.protein });
+}
 
 /* ---------------- boot ---------------- */
 (async function boot(){
@@ -155,7 +226,7 @@ function dayTotals(){ let k=0,p=0; for(const e of curDay.entries){ k+=e.kcal*e.q
   LANG = SETTINGS.lang || 'he';
 
   const sec = await idbGet('meta','secrets'); if(sec) SECRETS = Object.assign(SECRETS, sec);
-  if(!SECRETS.model) SECRETS.model = DEFAULT_MODEL;
+  if(!SECRETS.gemini_model) SECRETS.gemini_model = DEFAULT_MODEL;
   // a key from a pre-1.1 build could be sitting in settings; move it and scrub it
   if(SETTINGS.anthropic_key){
     if(!SECRETS.anthropic_key) SECRETS.anthropic_key = SETTINGS.anthropic_key;
@@ -173,14 +244,17 @@ function dayTotals(){ let k=0,p=0; for(const e of curDay.entries){ k+=e.kcal*e.q
     }catch(err){ console.warn('seed load failed', err); }
   }
   rebuildFmap();
+  DRAFTS = (await idbGet('meta','drafts')) || DRAFTS;
 
   curDate = todayStr();
   await loadDay(curDate);
 
   applyLang(LANG);
   wire();
+  wireFlow();
+  await startEstimates();
   render();
-  applyAskAvailability();
+  addBasics();
   renderBackupStatus();
   registerSW();
   if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
@@ -188,8 +262,40 @@ function dayTotals(){ let k=0,p=0; for(const e of curDay.entries){ k+=e.kcal*e.q
 })();
 
 function rebuildFmap(){ FMAP = {}; for(const f of FOODS) FMAP[f.id]=f; }
-async function loadDay(date){ const d = await idbGet('days', date); curDay = d || { date, entries: [] }; }
-async function saveDay(){ await idbPut('days', curDay); }
+/* basic ingredients for a restaurant dish, added once. They show up in search, and join the tiles once used */
+async function addBasics(){
+  if(SETTINGS.basics) return;
+  try{
+    const list = (await (await fetch('data/basics.json')).json()).filter(f=>!FMAP[f.id]).map(f=>Object.assign(f,{basic:true,use_count:0,last_used:0}));
+    SETTINGS.basics = 1;
+    await commit([...list.map(f=>['foods',f]), ['meta',SETTINGS]]);
+    FOODS = FOODS.concat(list); rebuildFmap();
+  }catch(err){ SETTINGS.basics = 0; console.warn('basics not added', err); }
+}
+
+/* Every change to a day goes through one line, so two changes never overwrite each other, and the day,
+   the foods and the draft are saved together. fn edits a copy, and may return more records to save with it,
+   or false to change nothing. The screen's own day is replaced only after the save succeeded. */
+let dayLine = Promise.resolve();
+function inLine(fn){ const r = dayLine.then(fn); dayLine = r.catch(()=>{}); return r; }
+function loadDay(date){ return inLine(async ()=>{ const d = await idbGet('days', date); curDay = d || { date, entries: [] }; }); }
+function changeDay(date, fn){
+  return inLine(async ()=>{
+    const day = JSON.parse(JSON.stringify((curDay.date===date ? curDay : await idbGet('days', date)) || { date, entries:[] }));
+    const more = await fn(day);
+    if(more===false) return false;
+    const ops = Array.isArray(more) ? more : [];
+    await commit([['days', day], ...ops]);
+    if(curDay.date===date) curDay = day;
+    watchDay(day);
+    for(const [store, val, key] of ops){
+      if(store==='foods'){ FOODS = FOODS.filter(f=>f.id!==(val ? val.id : key)); if(val) FOODS.push(val); rebuildFmap(); }
+    }
+    return true;
+  });
+}
+/* a saved dish is edited as its list of ingredients, everything else in the full form */
+const editFood = f => f.kind==='dish' ? openDishFood(f.id) : openFood(f);
 async function saveFood(f){ await idbPut('foods', f); rebuildFmap(); }
 async function saveSettings(){ SETTINGS.lang = LANG; await idbPut('meta', SETTINGS); }
 async function saveSecrets(){ await idbPut('meta', SECRETS); }
@@ -208,7 +314,7 @@ function applyLang(lang){
 function render(){ renderDay(); renderTiles(); }
 /* logging, quantity and undo leave the tiles where they are: a tile never jumps away from a finger.
    The order by use refreshes on the next full render (launch, search, save). */
-function renderDay(){ renderDate(); renderRings(); renderRemaining(); renderEntries(); }
+function renderDay(){ renderDate(); renderNotices(); renderRings(); renderRemaining(); renderEntries(); }
 /* the day's list sits above the tiles, so a logged row would push every tile down under the finger.
    Measure the tiles before and after and scroll by the difference. */
 function renderDayKeepTiles(){
@@ -231,32 +337,54 @@ function renderDate(){
 }
 
 const RING_C = 2*Math.PI*52;
-function setRing(fillEl, ringEl, val, target){
-  const pct = target>0 ? val/target : 0;
-  fillEl.style.strokeDasharray = RING_C;
-  fillEl.style.strokeDashoffset = RING_C*(1-Math.max(0,Math.min(1,pct)));
-  return pct;
+/* a known number is a solid arc, an estimate is a dashed one that starts where it ends */
+function setRing(el, known, est, target){
+  const share = n => target>0 ? Math.max(0, Math.min(1, n/target)) : 0;
+  const from = share(known), to = share(known+est);
+  const fill = el.querySelector('.ring__fill');
+  fill.style.strokeDasharray = RING_C;
+  fill.style.strokeDashoffset = RING_C*(1-from);
+  fill.style.visibility = from ? '' : 'hidden';
+  fill.classList.toggle('ring__fill--now', to>from);
+  const at = p => { const a = 2*Math.PI*p; return `${(60+52*Math.cos(a)).toFixed(2)} ${(60+52*Math.sin(a)).toFixed(2)}`; };
+  const mid = (from+to)/2;                    // two halves, because one arc can't draw a full circle
+  el.querySelector('.ring__est').setAttribute('d', to>from ? `M${at(from)}A52 52 0 0 1 ${at(mid)}A52 52 0 0 1 ${at(to)}` : '');
+  return target>0 ? (known+est)/target : 0;
 }
 function renderRings(){
-  const {kcal,protein} = dayTotals();
+  const {kcal,protein,known,est} = dayTotals();
   document.getElementById('proteinVal').textContent = rnd(protein);
   document.getElementById('kcalVal').textContent = rnd(kcal);
   document.getElementById('proteinTarget').textContent = '/ '+SETTINGS.target_protein_g;
   document.getElementById('kcalTarget').textContent = '/ '+SETTINGS.target_kcal;
-  const pPct = setRing(document.getElementById('ringProteinFill'), null, protein, SETTINGS.target_protein_g);
-  const kPct = setRing(document.getElementById('ringKcalFill'), null, kcal, SETTINGS.target_kcal);
-  document.getElementById('ringProtein').classList.toggle('is-hit', pPct>=1);
-  document.getElementById('ringKcal').classList.toggle('is-over', kPct>1);
+  const pEl = document.getElementById('ringProtein'), kEl = document.getElementById('ringKcal');
+  pEl.classList.toggle('is-hit', setRing(pEl, known.protein, est.protein, SETTINGS.target_protein_g)>=1);
+  kEl.classList.toggle('is-over', setRing(kEl, known.kcal, est.kcal, SETTINGS.target_kcal)>1);
 }
+/* a number and its unit never split or swap places */
+const bdi = s => `<bdi>${esc(s)}</bdi>`;
+const about = s => t('about')+' '+s;
+const pText = n => bdi(t('p_g',{n:rnd(n).toLocaleString('en-US')}));
+const kText = n => bdi(t('k_cal',{n:rnd(n).toLocaleString('en-US')}));
 function renderRemaining(){
-  const {kcal,protein} = dayTotals();
+  const {kcal,protein,est} = dayTotals();
   const el = document.getElementById('remaining');
   const pLeft = SETTINGS.target_protein_g - protein;
   const kLeft = SETTINGS.target_kcal - kcal;
   const pPart = pLeft>0 ? t('left_protein',{n:rnd(pLeft)}) : t('hit_protein');
   const kPart = kLeft>=0 ? t('left_kcal',{n:rnd(kLeft)}) : t('over_kcal',{n:rnd(-kLeft)});
-  el.innerHTML = `<b>${pPart}</b> · ${kPart}`;
+  el.innerHTML = `<b>${bdi(pPart)}</b> · ${bdi(kPart)}`;
+  // how much of the sum is a guess, and what is missing from it
+  const lines = [];
+  if(est.kcal || est.protein) lines.push(t('est_line',{p:pBig(est.protein), k:kBig(est.kcal)}));
+  const failed = curDay.entries.filter(e=>e.pending && e.pending.failed).length;
+  const waits = curDay.entries.filter(e=>e.pending).length - failed;
+  if(waits) lines.push(waits===1 ? t('wait_line_one') : t('wait_line',{n:waits}));
+  if(failed) lines.push(failed===1 ? t('fail_line_one') : t('fail_line',{n:failed}));
+  document.getElementById('estline').innerHTML = lines.join('<br>');
 }
+const pBig = n => bdi(t('big_g',{n:rnd(n).toLocaleString('en-US')}));
+const kBig = n => bdi(t('big_k',{n:rnd(n).toLocaleString('en-US')}));
 
 /* a favorite gets a star, a combo gets a stack; shape carries the meaning, not color */
 const MARK_FAV = `<svg class="tile__mark tile__mark--fav" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>`;
@@ -266,101 +394,165 @@ function sortFoods(a,b){
   if((b.use_count||0)!==(a.use_count||0)) return (b.use_count||0)-(a.use_count||0);
   return (b.last_used||0)-(a.last_used||0);
 }
-function renderTiles(){
-  const q = (document.getElementById('search').value||'').trim().toLowerCase();
+function findFoods(q){
+  q = norm(q);
   let list = FOODS.slice();
-  if(q) list = list.filter(f => (f.name_he||'').toLowerCase().includes(q) || (f.name_en||'').toLowerCase().includes(q));
+  if(q) list = list.filter(f => norm(f.name_he).includes(q) || norm(f.name_en).includes(q));
   // best match first: a name that starts with the query beats one that only contains it
-  const starts = f => q && ((f.name_he||'').toLowerCase().startsWith(q) || (f.name_en||'').toLowerCase().startsWith(q)) ? 0 : 1;
-  list.sort((a,b) => (starts(a)-starts(b)) || sortFoods(a,b));
+  const starts = f => q && (norm(f.name_he).startsWith(q) || norm(f.name_en).startsWith(q)) ? 0 : 1;
+  return list.sort((a,b) => (starts(a)-starts(b)) || sortFoods(a,b));
+}
+/* a phone keyboard types ' where a name was saved with ׳ */
+const norm = s => (s||'').trim().toLowerCase().replace(/[׳’`]/g,"'").replace(/[״”“]/g,'"');
+function renderTiles(){
+  const raw = document.getElementById('search').value.trim();
+  let list = findFoods(raw);
+  if(!raw) list = list.filter(f=>!f.basic || f.use_count);
   const wrap = document.getElementById('tiles');
+  // the same name can be another kitchen's dish
+  document.getElementById('otherDish').hidden = !(raw && list.some(f=>f.kind==='dish'));
   if(!list.length){
-    // an empty result always offers the next step: add what was searched for
-    const raw = (document.getElementById('search').value||'').trim();
-    wrap.innerHTML = `<div class="tiles__empty"><span>${t('no_results')}</span>${raw?`<button class="btn btn--secondary" data-addq>${esc(t('add_named',{q:raw}))}</button>`:''}</div>`;
+    // an empty result leads straight to the two ways in, with the name already typed
+    wrap.innerHTML = `<div class="tiles__none">${raw ? `<p class="ask-line">${t('not_in_db',{q:bdi(raw)})}<b>${t('what_have')}</b></p><div class="list">${waysHTML()}</div>` : ''}</div>`;
     return;
   }
   wrap.innerHTML = list.map(f=>{
-    const m = macrosOf(f);
-    return `<button class="tile" data-id="${f.id}">
+    if(f.kind==='dish') return dishTileHTML(f);
+    const m = macrosOf(f), q = tapQty(f), me = measureOf(f);
+    const serving = q===1 ? servingText(f.serving_label) : amountText(q*me.per, me.unit);
+    return `<button class="tile" data-id="${esc(f.id)}">
       ${f.favorite ? MARK_FAV : (f.kind==='combo' ? MARK_COMBO : '')}
       <div class="tile__name">${esc(foodName(f))}</div>
-      <div class="tile__macros"><span class="tile__p">${rnd(m.protein)}g</span><span class="tile__k">${rnd(m.kcal)} kcal</span></div>
-      ${f.serving_label?`<div class="tile__sub">${esc(f.serving_label)}</div>`:''}
+      <div class="tile__macros"><span class="tile__p">${pText(m.protein*q)}</span><span class="tile__k">${kText(m.kcal*q)}</span></div>
+      ${serving?`<div class="tile__sub">${bdi(serving)}</div>`:''}
     </button>`;
   }).join('');
 }
+/* a saved dish logs the part that was eaten last time, and the part is a button of its own */
+function dishNote(f){
+  const m = dishPart(f.dish, f.last_part||1), mark = dishMark(f.dish);
+  return (mark ? t('mark_'+mark)+' · '+t('about')+' ' : '') + `${pText(m.protein)} · ${kText(m.kcal)}`;
+}
+function dishTileHTML(f){
+  const part = partText(f.last_part||1);
+  return `<div class="tile tile--dish" data-id="${esc(f.id)}">
+      <button class="tile__go" aria-label="${esc(t('log_dish_aria',{x:foodName(f),p:part}))}">
+        <span class="tile__name">${esc(foodName(f))}</span><span class="tile__note">${dishNote(f)}</span>
+      </button>
+      <button class="qty" data-part aria-label="${esc(t('change_part_aria',{x:foodName(f),p:part}))}">${part}</button>
+    </div>`;
+}
+const timeText = at => at ? new Date(at).toLocaleTimeString(LANG==='he'?'he-IL':'en-GB',{hour:'2-digit',minute:'2-digit'}) : '';
+/* rows saved before amounts existed are read in grams only while their food still has the same numbers */
+function entryMeasure(e){
+  if(e.unit) return { unit:e.unit, per:e.per };
+  const f = FMAP[e.food_id]; if(!f || f.kind==='combo' || f.kind==='dish') return null;
+  const m = measureOf(f);
+  return weighed(m.unit) && Number(f.kcal)===e.kcal && Number(f.protein_g)===e.protein ? m : null;
+}
+function pendingText(p){
+  if(p.failed) return t('row_failed');
+  if(RUNS[p.id]) return t('row_running');
+  if(!navigator.onLine || p.why==='offline') return t('row_offline');
+  return t(p.why==='quota' ? 'row_quota' : p.why==='busy' ? 'row_busy' : 'row_running');
+}
+function entryHTML(e, i){
+  const name = foodName(e), time = timeText(e.at) ? bdi(timeText(e.at)) : '';
+  let meta, control;
+  const chip = (act, text) => `<button class="qty" data-act="${act}" aria-label="${esc(t('change_aria',{x:name,p:text}))}">${bdi(text)}</button>`;
+  if(e.pending){
+    meta = `${pendingText(e.pending)}<br>${time}`;
+    control = e.pending.failed ? chip('open', t('fill_in')) : chip('part', partText(e.part));
+  } else if(e.dish){
+    const mark = entryMark(e);
+    meta = `${mark?t('about')+' ':''}${pText(e.protein)} · ${kText(e.kcal)}<br>${[mark&&t('mark_'+mark), time].filter(Boolean).join(' · ')}`;
+    control = chip('part', partText(e.part));
+  } else {
+    meta = `${pText(e.protein*e.qty)} · ${kText(e.kcal*e.qty)}<br>${time}`;
+    const m = entryMeasure(e);
+    control = m ? chip('amount', amountText(e.qty*m.per, m.unit)) : `<div class="entry__qty">
+        <button class="qbtn" data-act="dec" aria-label="${t('dec')}">−</button>
+        <button class="entry__q" data-act="amount" aria-label="${esc(t('change_aria',{x:name,p:num(e.qty)}))}">${num(e.qty)}</button>
+        <button class="qbtn" data-act="inc" aria-label="${t('inc')}">+</button>
+      </div>`;
+  }
+  const inner = `<span class="entry__name">${esc(name)}</span><span class="entry__meta">${meta}</span>`;
+  return `<div class="entry" data-i="${i}" data-eid="${esc(e.eid)}">
+      ${e.dish||e.pending ? `<button class="entry__main" data-act="open">${inner}</button>` : `<div class="entry__main">${inner}</div>`}
+      ${control}
+      <button class="entry__x" data-act="del" aria-label="${esc(t('remove_x',{x:name}))}">✕</button>
+    </div>`;
+}
 function renderEntries(){
   const wrap = document.getElementById('entries');
-  const empty = document.getElementById('entriesEmpty');
-  const count = document.getElementById('entriesCount');
-  if(!curDay.entries.length){ wrap.innerHTML=''; empty.hidden=false; count.textContent=''; return; }
-  empty.hidden=true;
-  count.textContent = curDay.entries.length + ' × ';
-  wrap.innerHTML = curDay.entries.map((e,i)=>{
-    const time = e.at ? new Date(e.at).toLocaleTimeString(LANG==='he'?'he-IL':'en-GB',{hour:'2-digit',minute:'2-digit'}) : '';
-    return `<div class="entry" data-i="${i}">
-      <div class="entry__main">
-        <div class="entry__name">${esc(e['name_'+LANG]||e.name_he||e.name_en)}</div>
-        <div class="entry__meta">${rnd(e.protein*e.qty)}g · ${rnd(e.kcal*e.qty)} kcal${time?' · '+time:''}</div>
-      </div>
-      <div class="entry__qty">
-        <button class="qbtn" data-act="dec" aria-label="${t('dec')}">−</button>
-        <span class="entry__q">${e.qty}</span>
-        <button class="qbtn" data-act="inc" aria-label="${t('inc')}">+</button>
-      </div>
-      <button class="entry__x" data-act="del" aria-label="${t('remove')}">✕</button>
-    </div>`;
-  }).join('');
+  document.getElementById('entriesEmpty').hidden = !!curDay.entries.length;
+  document.getElementById('entriesCount').textContent = curDay.entries.length || '';
+  wrap.innerHTML = curDay.entries.map(entryHTML).join('');
 }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
 /* ---------------- actions ---------------- */
+const notSaved = err => { console.warn('not saved', err); showToast(t('not_saved')); };
+/* one tap on a food. A weighed food is logged in its last amount, a saved dish in its last part */
 async function logFood(id){
   const f = FMAP[id]; if(!f) return;
-  const m = macrosOf(f);
+  const m = macrosOf(f), me = measureOf(f);
   const entry = { eid:uid(), food_id:id, name_he:f.name_he, name_en:f.name_en,
-    kcal:m.kcal, protein:m.protein, carbs:m.carbs, fat:m.fat, qty:1, at:new Date().toISOString() };
-  curDay.entries.push(entry);
-  f.use_count = (f.use_count||0)+1; f.last_used = Date.now();
-  await saveDay(); await saveFood(f);
+    kcal:m.kcal, protein:m.protein, carbs:m.carbs, fat:m.fat, qty:tapQty(f), at:new Date().toISOString() };
+  if(f.kind==='dish'){ entry.dish = JSON.parse(JSON.stringify(f.dish)); entry.part = f.last_part||1; setDishNumbers(entry); }
+  else if(weighed(me.unit)){ entry.unit = me.unit; entry.per = me.per; }
+  const used = Object.assign({}, f, { use_count:(f.use_count||0)+1, last_used:Date.now() });
+  const date = curDate;
+  try{ await addEntry(date, entry, [['foods', used]]); }catch(err){ notSaved(err); return; }
   renderDayKeepTiles();
-  lastAction = { type:'add', eid:entry.eid };
-  showToast(t('added')+' · '+foodName(f), t('undo'), undoLast);
+  const msg = f.kind==='dish' ? t('added_part',{p:partText(entry.part)}) : t('added')+' · '+foodName(f);
+  offerUndo(msg, ()=>dropEntry(date, entry.eid), ()=>addEntry(date, entry),
+    entry.unit ? { label:t('amount'), fn:()=>openAmount(date, entry.eid) } : null);
   buzz();
 }
-async function changeQty(i, delta){
-  const e = curDay.entries[i]; if(!e) return;
-  e.qty += delta;
-  if(e.qty<=0){ curDay.entries.splice(i,1); }
-  await saveDay(); renderDay();
+const addEntry = (date, entry, ops) => changeDay(date, day=>{ day.entries.push(entry); return ops||[]; });
+const dropEntry = (date, eid, ops) => changeDay(date, day=>{ day.entries = day.entries.filter(e=>e.eid!==eid); return ops||[]; });
+
+async function changeQty(eid, delta){
+  await changeDay(curDay.date, day=>{
+    const e = day.entries.find(x=>x.eid===eid); if(!e) return false;
+    e.qty += delta;
+    if(e.qty<=0) day.entries = day.entries.filter(x=>x!==e);
+  }).catch(notSaved);
+  renderDay();
 }
-async function removeEntry(i){
-  const e = curDay.entries[i]; if(!e) return;
-  const removed = Object.assign({}, e);
-  curDay.entries.splice(i,1);
-  await saveDay(); renderDay();
-  lastAction = { type:'remove', entry:removed, index:i };
-  showToast(t('removed')+' · '+(removed['name_'+LANG]||removed.name_he), t('undo'), undoLast);
+async function removeEntry(eid){
+  const date = curDay.date, index = curDay.entries.findIndex(e=>e.eid===eid), entry = curDay.entries[index];
+  if(!entry) return;
+  if(entry.pending) stopRun(entry.pending.id);          // a late answer has nowhere to land
+  try{ await dropEntry(date, eid); }catch(err){ notSaved(err); return; }
+  renderDay();
+  const back = () => changeDay(date, day=>{ day.entries.splice(Math.min(index, day.entries.length), 0, entry); });
+  offerUndo(t('removed')+' · '+foodName(entry), async ()=>{ await back(); queueTick(); }, ()=>dropEntry(date, eid));
 }
-async function undoLast(){
-  if(!lastAction) return;
-  if(lastAction.type==='add'){
-    const i = curDay.entries.findIndex(e=>e.eid===lastAction.eid);
-    if(i>=0) curDay.entries.splice(i,1);
-  } else if(lastAction.type==='remove'){
-    curDay.entries.splice(Math.min(lastAction.index,curDay.entries.length),0,lastAction.entry);
-  }
-  lastAction=null; hideToast(); await saveDay(); renderDayKeepTiles();
+/* undo knows its own day, so it works after moving to another one. It can be taken back once */
+function offerUndo(msg, undo, redo, extra){
+  showToast(msg, t('undo'), async ()=>{
+    hideToast();
+    try{ await undo(); }catch(err){ notSaved(err); return; }
+    renderDayKeepTiles(); renderTiles();
+    showToast(t('undone'), t('redo'), async ()=>{
+      hideToast();
+      try{ await redo(); }catch(err){ notSaved(err); return; }
+      renderDayKeepTiles(); renderTiles();
+    });
+  }, extra);
 }
 
 /* ---------------- toast ---------------- */
-function showToast(msg, actionLabel, onAction){
+function showToast(msg, actionLabel, onAction, extra){
   const el = document.getElementById('toast');
-  el.innerHTML = `<span>${esc(msg)}</span>` + (actionLabel?`<button class="toast__undo">${esc(actionLabel)}</button>`:'');
-  if(actionLabel && onAction) el.querySelector('.toast__undo').onclick = onAction;
+  el.innerHTML = `<span>${esc(msg)}</span>` + (extra?`<button class="toast__undo" data-extra>${esc(extra.label)}</button>`:'')
+    + (actionLabel?`<button class="toast__undo" data-main>${esc(actionLabel)}</button>`:'');
+  if(actionLabel && onAction) el.querySelector('[data-main]').onclick = onAction;
+  if(extra) el.querySelector('[data-extra]').onclick = ()=>{ hideToast(); extra.fn(); };
   el.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 3200);
+  clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, actionLabel ? 5000 : 3200);
 }
 function hideToast(){ document.getElementById('toast').classList.remove('show'); }
 /* haptic tick: Android through vibrate(); iOS Safari 18+ ticks when a switch toggles, so flip a hidden one */
@@ -399,9 +591,6 @@ function openFood(food){
   document.getElementById('fCategory').value = food?food.category||'protein':'protein';
   document.getElementById('fFav').checked = food?!!food.favorite:false;
   document.getElementById('pasteBox').value='';
-  document.getElementById('askBox').value='';
-  setAskNote('');
-  clearDishPreview();
   document.getElementById('btnDeleteFood').hidden = !food;
   // combos are edited as their computed totals; disabling per-component edit keeps MVP simple
   foodSnapshot = foodFormState();
@@ -452,158 +641,9 @@ function parsePaste(text){
   return { kcal:f(kcal), protein:f(prot) };
 }
 
-/* ---------------- ask about a dish ----------------
-   Direct browser call to the Messages API. The key is Sarit's own and lives only in this
-   device's IndexedDB — it is never in the repo and never in a backup. */
-const API_URL = 'https://api.anthropic.com/v1/messages';
-
-/* Structured outputs: numeric bounds and string-length constraints are not supported,
-   and every object needs additionalProperties:false plus a full required list. */
-const FOOD_SCHEMA = {
-  type:'object',
-  properties:{
-    name_he:{type:'string', description:'שם קצר וטבעי בעברית, בלי כמויות'},
-    name_en:{type:'string', description:'Short natural English name, no quantities'},
-    kcal:{type:'number', description:'Calories for the whole serving described'},
-    protein_g:{type:'number'},
-    carbs_g:{type:'number'},
-    fat_g:{type:'number'},
-    serving_label:{type:'string', description:'The portion these numbers describe, e.g. "1 גביע 170g"'},
-    category:{type:'string', enum:['protein','dairy','carb','veg','fruit','fat','snack','drink','meal']},
-    confidence:{type:'string', enum:['high','medium','low'],
-      description:'high for a packaged product with known values, low for a vague home-cooked portion'},
-    note:{type:'string', description:'One short sentence on what was assumed, in the user language. Empty string if nothing was assumed.'}
-  },
-  required:['name_he','name_en','kcal','protein_g','carbs_g','fat_g','serving_label','category','confidence','note'],
-  additionalProperties:false
-};
-
-const ASK_SYSTEM = [
-  'You estimate nutrition for a single dish and return it as structured data.',
-  'The user is in Israel, so assume Israeli supermarket products and home cooking',
-  '(for example קוטג׳, לבנה, במבה, פיתה, טחינה, שקדי מרק) unless told otherwise.',
-  'If no quantity is given, assume one ordinary serving and state it in serving_label.',
-  'Estimate honestly: use low confidence when the portion is vague, and never imply',
-  'precision you do not have. Write name_he and note in Hebrew.'
-].join(' ');
-
-/* Photo → ingredient breakdown. Same structured-output rules as FOOD_SCHEMA above:
-   the nested component objects each need additionalProperties:false and a full required list. */
-const DISH_SCHEMA = {
-  type:'object',
-  properties:{
-    dish_name_he:{type:'string', description:'שם קצר וטבעי למנה כולה בעברית'},
-    dish_name_en:{type:'string', description:'Short natural English name for the whole dish'},
-    serving_label:{type:'string', description:'The whole portion in the photo, e.g. "צלחת אחת"'},
-    confidence:{type:'string', enum:['high','medium','low']},
-    note:{type:'string', description:'One short sentence in Hebrew on what was assumed. Empty string if nothing was assumed.'},
-    components:{
-      type:'array',
-      description:'One entry per identifiable ingredient, with the nutrition of the amount present in THIS dish.',
-      items:{
-        type:'object',
-        properties:{
-          name_he:{type:'string'},
-          name_en:{type:'string'},
-          amount_label:{type:'string', description:'How much of this ingredient is in the dish, e.g. "כף" or "80g"'},
-          kcal:{type:'number'},
-          protein_g:{type:'number'},
-          carbs_g:{type:'number'},
-          fat_g:{type:'number'},
-          category:{type:'string', enum:['protein','dairy','carb','veg','fruit','fat','snack','drink','meal']}
-        },
-        required:['name_he','name_en','amount_label','kcal','protein_g','carbs_g','fat_g','category'],
-        additionalProperties:false
-      }
-    }
-  },
-  required:['dish_name_he','dish_name_en','serving_label','confidence','note','components'],
-  additionalProperties:false
-};
-
-const DISH_SYSTEM = [
-  'You break a photographed meal down into its individual ingredients and return structured data.',
-  'The user is in Israel, so assume Israeli supermarket products and home cooking unless the photo says otherwise.',
-  'List every ingredient you can actually see, including cooking oil and dressings you can infer from sheen or texture.',
-  'Each component describes the amount of that ingredient present in THIS dish — not a generic 100g serving.',
-  'State that amount in amount_label, and make the components add up to the whole plate.',
-  'Judge portions against visible references such as the plate rim, cutlery, or a hand.',
-  'Estimate honestly: use low confidence when a portion or a hidden ingredient is a guess,',
-  'and never imply precision you do not have. Write name_he, amount_label and note in Hebrew.'
-].join(' ');
-
-function setAskNote(msg, tone){
-  const el = document.getElementById('askNote');
-  el.textContent = msg || '';
-  el.hidden = !msg;
-  el.className = 'asknote' + (tone ? ' asknote--'+tone : '');
-}
-
-async function askAboutFood(){
-  const text = document.getElementById('askBox').value.trim();
-  const key = SECRETS.anthropic_key;
-  if(!text || !key) return;
-
-  const btn = document.getElementById('btnAsk');
-  btn.disabled = true; btn.textContent = t('ask_working');
-  setAskNote('');
-
-  try{
-    const res = await fetch(API_URL, {
-      method:'POST',
-      headers:{
-        'content-type':'application/json',
-        'x-api-key':key,
-        'anthropic-version':'2023-06-01',
-        // required for a direct browser call; without it CORS blocks the request
-        'anthropic-dangerous-direct-browser-access':'true'
-      },
-      body: JSON.stringify({
-        model: SECRETS.model || DEFAULT_MODEL,
-        max_tokens: 2048,          // thinking is on by default and shares this budget
-        output_config: { effort:'low', format:{ type:'json_schema', schema:FOOD_SCHEMA } },
-        system: ASK_SYSTEM,
-        messages: [{ role:'user', content: text }]
-      })
-    });
-
-    if(!res.ok){
-      setAskNote(t(res.status===401 || res.status===403 ? 'ask_badkey' : 'ask_failed'), 'bad');
-      return;
-    }
-    const data = await res.json();
-    // a refusal returns HTTP 200 with empty content — check before reading it
-    if(data.stop_reason === 'refusal'){ setAskNote(t('ask_refused'), 'bad'); return; }
-
-    const block = (data.content||[]).find(b => b.type === 'text');
-    if(!block){ setAskNote(t('ask_failed'), 'bad'); return; }
-    fillFromAsk(JSON.parse(block.text));
-  }catch(e){
-    console.warn('ask failed', e);
-    setAskNote(t('ask_failed'), 'bad');
-  }finally{
-    btn.disabled = false; btn.textContent = t('ask_btn');
-  }
-}
-
-/* Fills the form and stops. Nothing is saved until she taps שמירה. */
-function fillFromAsk(f){
-  const set = (id,v) => { if(v!=null && v!=='') document.getElementById(id).value = v; };
-  set('fName', f.name_he); set('fNameEn', f.name_en);
-  set('fKcal', rnd(f.kcal)); set('fProtein', rnd(f.protein_g));
-  set('fCarbs', rnd(f.carbs_g)); set('fFat', rnd(f.fat_g));
-  set('fServing', f.serving_label);
-  if(f.category) document.getElementById('fCategory').value = f.category;
-
-  // an estimate is labelled as one — the UI must never present a guess as a measurement
-  const label = t('conf_' + (f.confidence || 'medium'));
-  setAskNote(f.note ? label + ' · ' + f.note : label, f.confidence==='low' ? 'warn' : '');
-}
-
-/* ---------------- photo → ingredient breakdown ---------------- */
-
-/* A phone photo is 4000px+ and the API caps images at 2576px on the long edge anyway.
-   Downscaling here cuts the upload and the image-token bill without costing recognition. */
+/* ---------------- photo ---------------- */
+/* A phone photo is 4000px+. Downscaling here cuts the upload and the image-token bill, and drawing it
+   again leaves out what the camera wrote into the file, such as where it was taken. */
 async function fileToResizedJpeg(file, maxEdge = 1568, quality = 0.82){
   // imageOrientation honours the EXIF rotation phones write instead of rotating pixels
   const bmp = await createImageBitmap(file, { imageOrientation:'from-image' })
@@ -618,116 +658,7 @@ async function fileToResizedJpeg(file, maxEdge = 1568, quality = 0.82){
   // chunked, because String.fromCharCode(...wholeArray) overflows the stack on a big image
   let bin = '';
   for(let i=0; i<bytes.length; i+=0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i+0x8000));
-  return btoa(bin);
-}
-
-async function analyseDishPhoto(file){
-  const key = SECRETS.anthropic_key;
-  if(!file || !key) return;
-
-  const btn = document.getElementById('btnPhoto');
-  btn.disabled = true; btn.textContent = t('photo_working');
-  setAskNote(''); clearDishPreview();
-
-  try{
-    const data64 = await fileToResizedJpeg(file);
-    const res = await fetch(API_URL, {
-      method:'POST',
-      headers:{
-        'content-type':'application/json',
-        'x-api-key':key,
-        'anthropic-version':'2023-06-01',
-        'anthropic-dangerous-direct-browser-access':'true'
-      },
-      body: JSON.stringify({
-        model: SECRETS.model || DEFAULT_MODEL,
-        // 8000, not the 2048 the text ask uses: thinking is on by default and shares this
-        // budget, and a plate with eight ingredients will truncate mid-JSON at 2048.
-        max_tokens: 8000,
-        // medium, not low: identifying ingredients and splitting macros between them is
-        // meaningfully harder than estimating one known dish.
-        output_config: { effort:'medium', format:{ type:'json_schema', schema:DISH_SCHEMA } },
-        system: DISH_SYSTEM,
-        messages: [{ role:'user', content:[
-          // the image block goes before the text block
-          { type:'image', source:{ type:'base64', media_type:'image/jpeg', data:data64 } },
-          { type:'text', text:'פרקי את המנה שבתמונה למרכיבים.' }
-        ]}]
-      })
-    });
-
-    if(!res.ok){
-      setAskNote(t(res.status===401 || res.status===403 ? 'ask_badkey' : 'ask_failed'), 'bad');
-      return;
-    }
-    const data = await res.json();
-    if(data.stop_reason === 'refusal'){ setAskNote(t('ask_refused'), 'bad'); return; }
-    // caught before JSON.parse — a truncated reply is invalid JSON and would throw instead
-    if(data.stop_reason === 'max_tokens'){ setAskNote(t('photo_truncated'), 'bad'); return; }
-
-    const block = (data.content||[]).find(b => b.type === 'text');
-    if(!block){ setAskNote(t('ask_failed'), 'bad'); return; }
-
-    const dish = JSON.parse(block.text);
-    console.log('[dish]', dish, '\nusage:', data.usage);
-    renderDishPreview(dish);
-  }catch(e){
-    console.warn('dish photo failed', e);
-    setAskNote(t('ask_failed'), 'bad');
-  }finally{
-    btn.disabled = false; btn.textContent = t('photo_btn');
-  }
-}
-
-function clearDishPreview(){
-  const el = document.getElementById('dishResult');
-  el.hidden = true; el.innerHTML = '';
-}
-
-/* Shows the breakdown and fills the form with the dish totals.
-   Nothing is written to the database — saving still stores one atomic food.
-   Turning these components into a real combo record is the next step. */
-function renderDishPreview(d){
-  const comps = Array.isArray(d.components) ? d.components : [];
-  if(!comps.length){ setAskNote(t('photo_nocomp'), 'bad'); return; }
-
-  const sum = comps.reduce((a,c)=>({
-    kcal:    a.kcal    + (Number(c.kcal)||0),
-    protein: a.protein + (Number(c.protein_g)||0),
-    carbs:   a.carbs   + (Number(c.carbs_g)||0),
-    fat:     a.fat     + (Number(c.fat_g)||0)
-  }), {kcal:0, protein:0, carbs:0, fat:0});
-
-  const nm = c => LANG==='he' ? (c.name_he||c.name_en||'') : (c.name_en||c.name_he||'');
-  const rows = comps.map(c=>`<li class="dish__item">
-      <span class="dish__nm">${esc(nm(c))}</span>
-      <span class="dish__amt">${esc(c.amount_label)}</span>
-      <span class="dish__mac" dir="ltr">${rnd(c.kcal)} · ${rnd(c.protein_g)}g</span>
-    </li>`).join('');
-
-  const el = document.getElementById('dishResult');
-  el.innerHTML =
-    `<div class="dish__head">${esc(LANG==='he' ? (d.dish_name_he||d.dish_name_en) : (d.dish_name_en||d.dish_name_he))}` +
-    `<small>${esc(d.serving_label)}</small></div>` +
-    `<ul class="dish__list">${rows}</ul>` +
-    // dir=ltr: a bare "560 · 27g" gets bidi-reordered to "27g · 560" inside the RTL sheet
-    `<div class="dish__total">${t('dish_total')}: <span dir="ltr">${rnd(sum.kcal)} · ${rnd(sum.protein)}g</span></div>`;
-  el.hidden = false;
-
-  const label = t('conf_' + (d.confidence || 'medium'));
-  setAskNote(d.note ? label + ' · ' + d.note : label, d.confidence==='low' ? 'warn' : '');
-
-  const set = (id,v) => { if(v!=null && v!=='') document.getElementById(id).value = v; };
-  set('fName', d.dish_name_he); set('fNameEn', d.dish_name_en);
-  set('fKcal', rnd(sum.kcal)); set('fProtein', rnd(sum.protein));
-  set('fCarbs', rnd(sum.carbs)); set('fFat', rnd(sum.fat));
-  set('fServing', d.serving_label);
-  document.getElementById('fCategory').value = 'meal';
-}
-
-/* No key or offline: the ask box disappears and the paste box carries on as before. */
-function applyAskAvailability(){
-  document.getElementById('askField').hidden = !SECRETS.anthropic_key;
+  return 'data:image/jpeg;base64,'+btoa(bin);
 }
 
 /* ---------------- motion: Apple's spring (duration + bounce, WWDC23) ----------------
@@ -753,7 +684,9 @@ const project = (v, rate=0.998) => (v/1000)*rate/(1-rate);
 const rubberband = (over, dim, c=0.55) => (over*dim*c)/(dim + c*Math.abs(over));
 
 /* ---------------- sheets ---------------- */
-const SHEET = { el:null, y:0, h:0, anim:null };
+const SHEET = { el:null, y:0, h:0, anim:null, back:null };
+/* while a sheet is open, the page behind it can't be reached by keyboard or screen reader */
+function setBehind(on){ for(const id of ['nav','app','dock']) document.getElementById(id).inert = on; }
 function sheetSetY(y){
   SHEET.y = y;
   SHEET.el.style.transform = `translateY(${y}px)`;
@@ -766,9 +699,11 @@ function sheetAnimate(to, velocity=0, bounce=0, onDone){
 function openSheet(id){
   const el = document.getElementById(id);
   const reopening = SHEET.el === el;          // grabbed again while closing: continue from where it is
-  if(SHEET.el && !reopening) hideSheetNow();
+  if(SHEET.el && !reopening){ if(SHEET.el.id==='sheetFlow') leaveFlow(); hideSheetNow(); }
   document.getElementById('scrim').hidden = false;
   el.hidden = false;
+  if(!SHEET.back) SHEET.back = document.activeElement;
+  setBehind(true);
   SHEET.el = el; SHEET.h = el.getBoundingClientRect().height || innerHeight;
   if(REDUCED_MOTION.matches){ sheetSetY(0); return; }
   if(!reopening) sheetSetY(SHEET.h);
@@ -779,16 +714,20 @@ function hideSheetNow(){
   if(SHEET.el){ SHEET.el.hidden = true; SHEET.el.style.transform = ''; }
   const s = document.getElementById('scrim'); s.hidden = true; s.style.opacity = '';
   SHEET.el = null; SHEET.y = 0;
+  setBehind(false);
+  const back = SHEET.back; SHEET.back = null;
+  if(back && back.isConnected && back.id!=='search') back.focus({preventScroll:true});
 }
 function closeSheets(velocity){
   if(typeof velocity !== 'number') velocity = 0;   // also wired straight to click handlers
   if(!SHEET.el) return;
+  if(SHEET.el.id==='sheetFlow') leaveFlow();       // what was filled stays as a draft
   if(REDUCED_MOTION.matches){ hideSheetNow(); return; }
   sheetAnimate(SHEET.h, velocity, 0, hideSheetNow);
 }
 /* unsaved edits in the food sheet are never dropped by a stray tap or swipe */
 let foodSnapshot = '';
-const FOOD_FIELDS = ['fName','fNameEn','fKcal','fProtein','fCarbs','fFat','fServing','fCategory','fFav','pasteBox','askBox'];
+const FOOD_FIELDS = ['fName','fNameEn','fKcal','fProtein','fCarbs','fFat','fServing','fCategory','fFav','pasteBox'];
 function foodFormState(){ return FOOD_FIELDS.map(id=>{ const el=document.getElementById(id); return el.type==='checkbox'?el.checked:el.value; }).join('\u0001'); }
 function sheetIsDirty(){ return SHEET.el && SHEET.el.id==='sheetFood' && foodFormState()!==foodSnapshot; }
 function warnUnsaved(){ showToast(t('unsaved'), t('discard'), ()=>{ hideToast(); closeSheets(); }); }
@@ -826,8 +765,9 @@ function openSettings(){
   document.getElementById('sKcal').value = SETTINGS.target_kcal;
   document.getElementById('sProtein').value = SETTINGS.target_protein_g;
   document.getElementById('sLang').value = LANG;
-  document.getElementById('sApiKey').value = SECRETS.anthropic_key || '';
-  document.getElementById('sModel').value = SECRETS.model || DEFAULT_MODEL;
+  document.getElementById('sApiKey').value = SECRETS.gemini_key || '';
+  document.getElementById('sModel').value = SECRETS.gemini_model || DEFAULT_MODEL;
+  document.getElementById('oldKeyRow').hidden = !SECRETS.anthropic_key;
   document.getElementById('sGoogleId').value = SECRETS.google_client_id || '';
   renderBackupStatus();
   document.getElementById('verHint').textContent = t('ver',{v:APP_VERSION});
@@ -881,14 +821,14 @@ async function importBackup(file){
     if(data.foods.length){ await idbBulkPut('foods', data.foods); FOODS = await idbAll('foods'); rebuildFmap(); }
     if(Array.isArray(data.days)) await idbBulkPut('days', data.days);
     LANG = SETTINGS.lang||'he'; applyLang(LANG);
-    await loadDay(curDate); render(); showToast(t('imported'));
+    await loadDay(curDate); await watchAll(); render(); showToast(t('imported')); queueTick();
   }catch(e){ showToast(t('bad_file')); }
 }
 
 /* ---------------- google drive backup ----------------
    Google Identity Services + Drive REST v3, scope drive.file so the app only ever sees
    files it created itself. The OAuth client ID is public by design and is safe in the repo;
-   only the Anthropic key is device-only.
+   only the Gemini key is device-only.
 
    Two known limits, both surfaced in the UI rather than failing silently:
    - a browser client gets no refresh token, so the ~1h access token needs periodic re-auth
@@ -1045,7 +985,7 @@ function wireSearch(){
   s.addEventListener('focus', ()=>setSearching(true));
   s.addEventListener('input', ()=>{ renderTiles(); afterSearchRender(); });
   s.addEventListener('keydown', e=>{
-    if(e.key==='Enter'){ e.preventDefault(); const top = document.querySelector('#tiles .tile'); if(top) top.click(); }
+    if(e.key==='Enter'){ e.preventDefault(); const top = document.querySelector('#tiles .tile'); if(top) (top.querySelector('.tile__go')||top).click(); }
     if(e.key==='Escape') exitSearch();
   });
   document.getElementById('searchBox').addEventListener('click', e=>{ if(!e.target.closest('button')) s.focus(); });
@@ -1077,23 +1017,18 @@ function wire(){
   tiles.addEventListener('pointerdown', e=>{
     const tile = e.target.closest('.tile'); if(!tile) return;
     longFired=false; startX=e.clientX; startY=e.clientY;
-    pressTimer=setTimeout(()=>{ longFired=true; buzz(); openFood(FMAP[tile.dataset.id]); }, 480);
+    pressTimer=setTimeout(()=>{ longFired=true; buzz(); editFood(FMAP[tile.dataset.id]); }, 480);
   });
   tiles.addEventListener('pointermove', e=>{ if(pressTimer && (Math.abs(e.clientX-startX)>12||Math.abs(e.clientY-startY)>12)){ clearTimeout(pressTimer); pressTimer=null; } });
   tiles.addEventListener('pointerup', ()=>{ clearTimeout(pressTimer); pressTimer=null; });
   tiles.addEventListener('pointercancel', ()=>{ clearTimeout(pressTimer); pressTimer=null; });
   tiles.addEventListener('click', e=>{
-    if(e.target.closest('[data-addq]')){
-      const q = document.getElementById('search').value.trim();
-      exitSearch();
-      openFood(null);
-      document.getElementById(/[֐-׿]/.test(q) ? 'fName' : 'fNameEn').value = q;
-      foodSnapshot = foodFormState();
-      return;
-    }
+    const way = e.target.closest('[data-way]');
+    if(way){ newFlow(document.getElementById('search').value.trim(), way.dataset.way); return; }
     const tile = e.target.closest('.tile'); if(!tile) return;
     if(longFired){ longFired=false; return; }
-    if(editMode){ openFood(FMAP[tile.dataset.id]); return; }
+    if(editMode){ editFood(FMAP[tile.dataset.id]); return; }
+    if(e.target.closest('[data-part]')){ openPart(tile.dataset.id); return; }
     tile.classList.remove('just-added'); void tile.offsetWidth; tile.classList.add('just-added');
     logFood(tile.dataset.id);
     if(searching) exitSearch();   // found it, logged it, back to the day
@@ -1102,17 +1037,21 @@ function wire(){
   // entries: qty + / - , delete
   document.getElementById('entries').addEventListener('click', e=>{
     const row = e.target.closest('.entry'); if(!row) return;
-    const i = +row.dataset.i; const act = e.target.closest('[data-act]')?.dataset.act;
-    if(act==='inc') changeQty(i, 1);
-    else if(act==='dec') changeQty(i, -1);
-    else if(act==='del') removeEntry(i);
+    const eid = row.dataset.eid, act = e.target.closest('[data-act]')?.dataset.act;
+    if(act==='inc') changeQty(eid, 1);
+    else if(act==='dec') changeQty(eid, -1);
+    else if(act==='del') removeEntry(eid);
+    else if(act==='amount') openAmount(curDay.date, eid);
+    else if(act==='part') openEntryPart(curDay.date, eid);
+    else if(act==='open') openEntryDish(curDay.date, eid);
   });
 
   wireSearch();
   document.getElementById('dayPrev').addEventListener('click', async ()=>{ curDate=shiftDate(curDate,-1); await loadDay(curDate); renderDay(); });
   document.getElementById('dayNext').addEventListener('click', async ()=>{ if(curDate>=todayStr())return; curDate=shiftDate(curDate,1); await loadDay(curDate); renderDay(); });
 
-  document.getElementById('btnAdd').addEventListener('click', ()=>openFood(null));
+  document.getElementById('btnAdd').addEventListener('click', ()=>newFlow('', 'ways'));
+  document.getElementById('otherDish').addEventListener('click', ()=>newFlow(document.getElementById('search').value.trim(), 'ask'));
   document.getElementById('btnSettings').addEventListener('click', openSettings);
   document.getElementById('btnSaveFood').addEventListener('click', saveFoodFromSheet);
   document.getElementById('btnDeleteFood').addEventListener('click', deleteFood);
@@ -1147,27 +1086,21 @@ function wire(){
   document.getElementById('btnImport').addEventListener('click', ()=>document.getElementById('importFile').click());
   document.getElementById('importFile').addEventListener('change', e=>{ if(e.target.files[0]) importBackup(e.target.files[0]); e.target.value=''; });
 
-  // ask about a dish
-  document.getElementById('btnAsk').addEventListener('click', askAboutFood);
-  document.getElementById('askBox').addEventListener('keydown', e=>{
-    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); askAboutFood(); }
-  });
-
-  // photo → ingredient breakdown
-  document.getElementById('btnPhoto').addEventListener('click', ()=>document.getElementById('dishPhoto').click());
-  document.getElementById('dishPhoto').addEventListener('change', e=>{
-    if(e.target.files[0]) analyseDishPhoto(e.target.files[0]);
-    e.target.value='';   // so re-picking the same photo fires change again
-  });
-
   // secrets: stored on this device only, never exported
   document.getElementById('sApiKey').addEventListener('change', async e=>{
     const v = e.target.value.trim();
-    SECRETS.anthropic_key = v; await saveSecrets();
-    applyAskAvailability(); showToast(t(v ? 'key_saved' : 'key_cleared'));
+    // a key of another company is never kept here, because everything in this field goes to Google
+    if(v.startsWith('sk-ant-')){ e.target.value = SECRETS.gemini_key; showToast(t('key_wrong')); return; }
+    SECRETS.gemini_key = v; await saveSecrets();
+    showToast(t(v ? 'key_saved' : 'key_cleared'));
+    queueWake();
   });
   document.getElementById('sModel').addEventListener('change', async e=>{
-    SECRETS.model = e.target.value.trim() || DEFAULT_MODEL; await saveSecrets();
+    SECRETS.gemini_model = e.target.value.trim() || DEFAULT_MODEL; await saveSecrets();
+  });
+  document.getElementById('btnOldKey').addEventListener('click', async ()=>{
+    SECRETS.anthropic_key = ''; await saveSecrets();
+    document.getElementById('oldKeyRow').hidden = true; showToast(t('key_cleared'));
   });
   document.getElementById('sGoogleId').addEventListener('change', async e=>{
     SECRETS.google_client_id = e.target.value.trim();
