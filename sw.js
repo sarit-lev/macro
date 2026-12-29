@@ -1,13 +1,13 @@
 /* Macro service worker — offline app shell. To ship an update, bump CACHE and the ?v= here and in
    index.html together: the old worker answers from its cache, and a new address is what it doesn't have. */
-const CACHE = 'macro-v11';
+const CACHE = 'macro-v12';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=11',
-  './app.js?v=11',
-  './estimate.js?v=11',
-  './flow.js?v=11',
+  './styles.css?v=12',
+  './app.js?v=12',
+  './estimate.js?v=12',
+  './flow.js?v=12',
   './data/seed-foods.json',
   './data/basics.json',
   './manifest.webmanifest',

@@ -432,6 +432,11 @@ function tookEstimate(f, dish, err){
 const nameWords = s => norm(s).split(/[^\p{L}\p{N}]+/u).filter(w=>w.length>1);
 const shareWord = (a, b) => { const w = nameWords(b); return nameWords(a).some(x=>w.includes(x)); };
 const saidIn = (text, name) => nameWords(name).some(w=>norm(text).includes(w));
+/* breast of turkey is not breast of chicken: the names share a word, so what tells is the word that is new.
+   A name that only adds a word is the same row, said more exactly */
+const newWords = (n, old, k) => nameWords(n[k]).filter(w=>!nameWords(old[k]).includes(w));
+const wordsAsked = (text, n, old) => ['name_he','name_en'].some(k=>newWords(n, old, k).some(w=>norm(text).includes(w)));
+const otherFood = (n, old) => newWords(n, old, 'name_he').length>0 && newWords(old, n, 'name_he').length>0;
 function mergeFix(f, dish){
   const text = f.fix||'', was = f.dish.items, ids = new Set(was.map(i=>i.id));
   let items = dish.items.filter(n=>ids.has(n.was) || saidIn(text, n.name_he) || !(f.removed||[]).some(r=>norm(r)===norm(n.name_he)));
@@ -440,8 +445,9 @@ function mergeFix(f, dish){
   for(const old of was){
     const own = old.src==='list' || old.src==='like';
     if(!old.fixed && !own) continue;
+    const asked = n => dish.gone.includes(old.id) || wordsAsked(text, n, old);      // the correction is about this row's food
     // the model is asked to keep the id of each row. When it didn't, the name tells
-    const n = items.find(x=>x.was===old.id) || [...fresh].find(x=>norm(x.name_he)===norm(old.name_he)) || [...fresh].find(x=>shareWord(x.name_he, old.name_he));
+    const n = items.find(x=>x.was===old.id) || [...fresh].find(x=>norm(x.name_he)===norm(old.name_he)) || [...fresh].find(x=>shareWord(x.name_he, old.name_he) && !(otherFood(x, old) && asked(x)));
     if(!n){
       // gone on purpose: said so, named in the words, or something new took its place. Otherwise it was only forgotten
       if(dish.gone.includes(old.id) || saidIn(text, old.name_he) || fresh.size) dropped.push(old); else items.push(old);
@@ -449,7 +455,7 @@ function mergeFix(f, dish){
     }
     fresh.delete(n);
     if(n.src==='written' && /\d/.test(n.quote) && text.includes(n.quote)) continue;       // the newer words win
-    if(shareWord(n.name_he, old.name_he) && (own || n.unit!==old.unit)){ items = items.map(x=>x===n ? old : x); continue; }
+    if(shareWord(n.name_he, old.name_he) && (own || n.unit!==old.unit) && !asked(n)){ items = items.map(x=>x===n ? old : x); continue; }
     // the request gave this amount, so numbers that came in another unit are for the same amount
     if(n.unit!==old.unit) Object.assign(n, { unit:old.unit, base:old.amount });
     Object.assign(n, { amount:old.amount, ai:old.ai||old.amount, fixed:!!old.fixed });
